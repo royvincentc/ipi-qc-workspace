@@ -86,6 +86,11 @@ export default function OosMaker(){
      <span>{file?.name||oosFileName(form,document)}</span>
      {file?<a className="button secondary" href={`/api/files/${file.id}/download`} download={file.name}><Download size={15} aria-hidden="true"/> Download<span className="sr-only"> {document}</span></a>:null}
     </li>;})}</ul>
+    {generated?<button type="button" className="button primary oos-download-all" onClick={e=>{
+     // Staggered because browsers may drop downloads started in the same instant.
+     const links=e.currentTarget.parentElement!.querySelectorAll<HTMLAnchorElement>('.oos-files a[download]');
+     links.forEach((link,i)=>setTimeout(()=>link.click(),i*400));
+    }}><Download size={17} aria-hidden="true"/> Download all</button>:null}
     <small className="muted">Generated forms are also kept in the File Library.</small>
    </aside>
   </div>

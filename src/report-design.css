@@ -167,6 +167,7 @@
 .oos-files { list-style:none;margin:0 0 16px;padding:0; }
 .oos-files li { display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--border-subtle);font-size:13px;line-height:1.45;overflow-wrap:anywhere; }
 .oos-files .button { justify-self:start; }
+.oos-download-all { width:100%;justify-content:center;margin-bottom:16px; }
 .reports-workbench .draft-link { padding:16px 0;gap:10px; }
 .reports-workbench .draft-identity { grid-template-columns:1fr;gap:5px; }
 .reports-workbench .draft-identity .mono { white-space:normal;font-size:12px;color:var(--text-secondary); }
