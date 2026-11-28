@@ -289,7 +289,7 @@ app.get('/api/files/:id/:action',async(req,res)=>{
  }
  if((preview||pdfDownload)&&!file.pdf)throw new Fault(409,'PDF file is unavailable');
  await audit(req.user.email,preview?'file_preview':pdfDownload?'pdf_download':'file_download',file.id);
- if(file.kind==='report'&&!preview&&!pdfDownload)await reportArtifact(file,'docx',privatePath(file.path));
+ if((file.kind==='report'||file.kind==='oos')&&!preview&&!pdfDownload)await reportArtifact(file,'docx',privatePath(file.path));
  if(preview)res.type('pdf').set('Content-Disposition','inline').sendFile(privatePath(file.pdf));
  else if(pdfDownload)res.download(privatePath(file.pdf),String(file.name).replace(/\.docx$/i,'.pdf'));
  else res.download(privatePath(file.path),file.name);
