@@ -26,10 +26,11 @@ export function analystAbbreviation(name:string){const known=knownAbbreviations[
 // Included products are kept as one newline-separated string so the API stays a flat form.
 export const includedProducts=(text:string)=>text.split('\n').map(s=>s.trim()).filter(Boolean);
 export function oosValues(f:OosForm):Record<string,string>{
- const year=f.dateObserved.slice(0,4),number=f.number.trim().padStart(3,'0');
- return {SampleCompleteName:f.product.trim(),batchNo:f.batch.trim(),dateDeviation:usDate(f.dateObserved),includedProducts:includedProducts(f.includedProducts).join('\n')||'N/A',
+ const year=f.dateObserved.slice(0,4),number=f.number.trim().padStart(3,'0'),included=includedProducts(f.includedProducts).join('\n')||'N/A';
+ return {SampleCompleteName:f.product.trim(),batchNo:f.batch.trim(),dateDeviation:usDate(f.dateObserved),includedProducts:included,
   analyst:f.analyst.trim(),type:f.type,year,number,parameter:f.parameter.trim(),result:f.result.trim(),Specification_of_Parameter:f.specification.trim(),
-  incBatchNo:f.batch.trim(),incStatus:'FAILED',incParameter:f.parameter.trim(),incResult:f.result.trim(),calculated_dateDeviation:usDate(f.dateRetest)};
+  // Phase 1's "other lots affected" table: the worker prints one row per included product, never the primary one.
+  incBatchNo:included,incStatus:'FAILED',incParameter:f.parameter.trim(),incResult:f.result.trim(),calculated_dateDeviation:usDate(f.dateRetest)};
 }
 export function oosFileName(f:OosForm,document:typeof oosDocuments[number]){
  const v=oosValues(f);

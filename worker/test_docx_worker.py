@@ -70,6 +70,20 @@ class DocumentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Unresolved template token: result'):
             render_oos(source.read_bytes(),{k:v for k,v in values.items() if k!='result'},self.folder/'x.docx')
 
+    def test_oos_lot_table_lists_each_included_product_or_na(self):
+        from docx import Document
+        from docx_worker import render_oos
+        d=Document();t=d.add_table(rows=2,cols=4)
+        for c,label in zip(t.rows[0].cells,['Lot Numbers','Status','Date','Remarks']):c.text=label
+        for c,label in zip(t.rows[1].cells,['{incBatchNo}','{incStatus}','{dateDeviation}','{incParameter} = {incResult}']):c.text=label
+        source=self.folder/'lots.docx';d.save(source)
+        values={'incStatus':'FAILED','dateDeviation':'11/20/2026','incParameter':'P. aeruginosa','incResult':'Positive'}
+        rows=lambda:[[c.text for c in r.cells] for r in Document(self.folder/'lots-out.docx').tables[0].rows[1:]]
+        render_oos(source.read_bytes(),{**values,'incBatchNo':'EYK13\nEYK14'},self.folder/'lots-out.docx')
+        self.assertEqual(rows(),[['EYK13','FAILED','11/20/2026','P. aeruginosa = Positive'],['EYK14','FAILED','11/20/2026','P. aeruginosa = Positive']])
+        render_oos(source.read_bytes(),{**values,'incBatchNo':'N/A'},self.folder/'lots-out.docx')
+        self.assertEqual(rows(),[['N/A']*4])
+
     def test_product_type_is_editable_as_purpose_and_blank_parentheses_are_removed(self):
         from docx import Document
         from docx_worker import report_details
