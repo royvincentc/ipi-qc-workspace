@@ -602,9 +602,21 @@ def render(template,payload,output):
 
 def render_oos(data,values,output):
     # OOS/MLIR forms use single-brace tokens and need no report-specific layout fixes.
-    parts=package(data);docs=roots(parts)
+    parts=package(data);docs=roots(parts);token=r'\{\s*([A-Za-z_]+)\s*\}'
     for root in docs.values():
-        for p in root.xpath('.//w:p',namespaces=NS):replace_tokens(p,values,r'\{\s*([A-Za-z_]+)\s*\}')
+        # The lot table repeats its innermost token row per included product; with none it is a single all-N/A row.
+        for row in [r for r in root.iter(W+'tr') if 'incBatchNo' in text(r) and r.find('.//'+W+'tbl') is None]:
+            parent=row.getparent();index=parent.index(row);parent.remove(row)
+            for i,lot in enumerate(values['incBatchNo'].split('\n')):
+                clone=copy.deepcopy(row);parent.insert(index+i,clone)
+                if lot=='N/A':
+                    for cell in clone.findall(W+'tc'):
+                        ts=cell.findall('.//'+W+'t')
+                        for t in ts:t.text=''
+                        if ts:ts[0].text='N/A'
+                else:
+                    for p in clone.xpath('.//w:p',namespaces=NS):replace_tokens(p,{**values,'incBatchNo':lot},token)
+        for p in root.xpath('.//w:p',namespaces=NS):replace_tokens(p,values,token)
         # Multi-line values (included products) print one per line inside the same cell.
         for t in root.xpath('.//w:t',namespaces=NS):
             first,*rest=(t.text or '').split('\n');t.text=first;at=t
