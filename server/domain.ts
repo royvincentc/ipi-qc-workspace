@@ -44,15 +44,39 @@ function sameSourceHeader(expected:unknown,actual:unknown){
  const batchHeaders=new Set(['batchno','batchlotno']);
  return expectedKey===actualKey||(batchHeaders.has(expectedKey)&&batchHeaders.has(actualKey));
 }
-export function validateLayout(s:Sheet,category:Category,type?:SampleType){const m=type?.layout||mappings[category];const row=s.rows[m.header-1]||[];
- for(let i=0;i<m.headers.length;i++)if(!sameSourceHeader(m.headers[i],row[m.start+i]))throw new Fault(409,`${s.name}: ${column(m.start+i)}${m.header} does not match the approved ${type?.name||categories[category]} header`);
+const isEnvironmental=(c:Category,type?:SampleType)=>(type?.register||(c==='EM'?'environmental':'incoming'))==='environmental';
+const environmentalHeaders:Record<string,string[]>={
+ received:['Date Received'],facility:['Facility'],ml:['ML Number'],name:['Product'],area:['Area'],context:['Category'],secondaryCategory:['Cat No.','Cat No'],temperature:['Temperature'],relativeHumidity:['Relative Humidity'],batch:['Batch No.','Batch/Lot No.'],equipmentCount:['Area/Equipment Monitored'],samplerCount:['Accupoint Samplers Used'],plateCount:['Plates Used'],receivedBy:['Received By'],analyzedBy:['Analyzed By'],readBy:['Proceed By / Read By','Proceed By / Read By:'],analysisDate:['Date Analyzed'],releaseDate:['Date Released'],status:['Status'],remarks:['Remarks']
+};
+const optionalEnvironmentalFields=['secondaryCategory','temperature','relativeHumidity'];
+/** The environmental logbook gains columns over time (Cat No., Temperature, Relative Humidity), so its layout is read from the tab's own header row. */
+function environmentalLayout(s:Sheet,c:Category,type?:SampleType):Mapping{
+ const base=configuredMapping(c,type),label=type?.name||categories[c];
+ const row=(s.rows[base.header-1]||[]).map(v=>String(v??'').replace(/reciev(?:ed|e)/gi,'received'));
+ const {fields,ambiguous}=resolveHeaderMap(row,environmentalHeaders);
+ const duplicate=Object.keys(ambiguous)[0];if(duplicate)throw new Fault(409,`${s.name}: ambiguous ${duplicate} header in ${label}`);
+ const missing=Object.keys(environmentalHeaders).filter(key=>!optionalEnvironmentalFields.includes(key)&&fields[key]===undefined);
+ if(missing.length)throw new Fault(409,`${s.name}: ${label} headers not found in row ${base.header}: ${missing.join(', ')}`);
+ const start=base.start,end=fields.remarks,extraMerges:string[]=[];
+ if(fields.received!==start||Object.values(fields).some(i=>i<start||i>end))throw new Fault(409,`${s.name}: ${label} columns are out of order or outside the section`);
+ // Older tabs leave the cell after Category blank and merge it with Category.
+ if(fields.secondaryCategory===undefined&&!String(row[fields.context+1]??'').trim()){
+  const merge=`${column(fields.context)}${base.header}:${column(fields.context+1)}${base.header}`;
+  if(!s.merges.includes(merge))throw new Fault(409,`${s.name}: category boundary changed`);
+  fields.secondaryCategory=fields.context+1;extraMerges.push(merge);
+ }
+ return {start,end,ml:fields.ml,header:base.header,first:base.first,title:base.title,merge:`${column(start)}1:${column(end)}3`,extraMerges,fields:Object.fromEntries(Object.entries(fields).map(([key,i])=>[key,i-start])),headers:row.slice(start,end+1).map(String)};
+}
+export function validateLayout(s:Sheet,category:Category,type?:SampleType):Mapping{const env=isEnvironmental(category,type),m=env?environmentalLayout(s,category,type):(type?.layout||mappings[category]);const row=s.rows[m.header-1]||[];
+ if(!env)for(let i=0;i<m.headers.length;i++)if(!sameSourceHeader(m.headers[i],row[m.start+i]))throw new Fault(409,`${s.name}: ${column(m.start+i)}${m.header} does not match the approved ${type?.name||categories[category]} header`);
  if(!s.merges.includes(m.merge))throw new Fault(409,`${s.name}: section boundary ${m.merge} has changed`);
  const acceptedTitles=[m.title,...(type?.layout.acceptedTitles||[])].map(normalized);
  if((type?.register|| (category==='EM'?'environmental':'incoming'))!=='environmental'&&!acceptedTitles.includes(normalized(s.rows[1]?.[m.start])))throw new Fault(409,`${s.name}: section title has changed`);
  if((type?.register|| (category==='EM'?'environmental':'incoming'))==='environmental'&&!String(s.rows[0]?.[0]||'').includes(m.title))throw new Fault(409,`${s.name}: environmental title missing`);
- if((type?type.layout.extraMerges:m.extraMerges||[]).some(x=>!s.merges.includes(x)))throw new Fault(409,`${s.name}: category boundary changed`);
+ if((env?m.extraMerges||[]:type?type.layout.extraMerges:m.extraMerges||[]).some(x=>!s.merges.includes(x)))throw new Fault(409,`${s.name}: category boundary changed`);
  // Body merges can join two source records. They need a separate reviewed mapping.
  for(const merge of s.merges){const match=merge.match(/([A-Z]+)(\d+):([A-Z]+)(\d+)/);if(!match)continue;const num=(c:string)=>[...c].reduce((a,v)=>a*26+v.charCodeAt(0)-64,0)-1;if(Number(match[2])>=m.first&&num(match[1])<=m.end&&num(match[3])>=m.start)throw new Fault(409,`${s.name}: merged data cells ${merge} require review`);}
+ return m;
 }
 const incomingTitles:Record<string,string[]>={SFG:['Semi-Finished Goods'],FG:['Finished Goods','Finished'],WS:['Water'],RM:['Raw Material','Raw Materials'],ST:['Product Stability','Stability'],MIS:['Miscellaneous']};
 const historicalFields:Record<string,string[]>={
@@ -103,8 +127,7 @@ function historicalLayout(s:Sheet,c:Category,type?:SampleType):Mapping{
 }
 export function sourceLayout(s:Sheet,c:Category,type?:SampleType,now=new Date(),zone='Asia/Manila'):Mapping{
  const date=monthOf(s.name),active=currentMonth(now,zone);
- if(date&&date.month===active.month&&date.year===active.year){validateLayout(s,c,type);return configuredMapping(c,type);}
- if(c==='EM'){validateLayout(s,c,type);return configuredMapping(c,type);}
+ if(date&&date.month===active.month&&date.year===active.year||c==='EM'){const m=validateLayout(s,c,type);return isEnvironmental(c,type)?m:configuredMapping(c,type);}
  return historicalLayout(s,c,type);
 }
 export function sectionRows(s:Sheet,c:Category,type?:SampleType,layout?:Mapping){const m=layout||configuredMapping(c,type);const result:{row:number;values:unknown[];occupied:boolean;reserved:boolean;ml:string}[]=[];
@@ -128,7 +151,7 @@ export function allocate(sheets:Sheet[],category:Category,now:Date,zone:string,p
  const destination=rows.find(r=>r.row===target)!;const ml=formatNumber(rule,current.year,high+1);
  if(destination.occupied)throw new Fault(409,'Destination became occupied');
  if(destination.ml&&destination.ml!==ml)throw new Fault(409,`Placeholder ${destination.ml} differs from next valid number ${ml}; reconcile before logging`);
- return {sheet,row:target,ml,range:`${column(m.start)}${target}:${column(m.end)}${target}`,before:destination.values};
+ return {sheet,layout:m,row:target,ml,range:`${column(m.start)}${target}:${column(m.end)}${target}`,before:destination.values};
 }
 export function googleId(url:string,kind:'sheet'|'folder'='sheet'){const parsed=new URL(url);if(parsed.protocol!=='https:'||!(kind==='sheet'?parsed.hostname==='docs.google.com':parsed.hostname==='drive.google.com'))throw new Fault(400,'Use a Google Sheets or Drive HTTPS link');const m=parsed.pathname.match(kind==='sheet'?/^\/spreadsheets\/d\/([\w-]+)/:/\/folders\/([\w-]+)/);if(!m)throw new Fault(400,'The link does not identify the expected Google resource');return m[1];}
 export function latestCriteria(candidates:Specification[],product:string,category:Category,context:string,tests:string[]):Criterion[]{const exact=candidates.filter(s=>s.product===product&&s.category===category&&s.context===context);if(!exact.length)throw new Fault(409,'No exact product and testing-context match');const result:Criterion[]=[];
