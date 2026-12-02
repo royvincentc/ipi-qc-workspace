@@ -12,10 +12,10 @@ import {db,locked,setting,demo,audit} from './db.js';
 import {Fault,hash,latestCriteria,googleId} from './domain.js';
 import {defaultConnections,fallbackSpecifications} from './samples.js';
 import {readApplicability,readResultsRow,readMicAnalystDetails,rangeValues,ensureDriveFolder,uploadDriveFile,moveArchivedDriveReport} from './google.js';
-import {categories,isEnvironmentalSample,isSurfaceSpcMy,overallAnalystRemarks,initializeResultRemarks,updateResultRemark,reportIssues,resultKey,type Draft,type Sample,type Template,type Specification,type Result,type User,type ReportSetup} from '../shared/model.js';
+import {categories,canMarkSwabNotApplicable,isEnvironmentalSample,isSurfaceSpcMy,overallAnalystRemarks,initializeResultRemarks,updateResultRemark,reportIssues,resultKey,type Draft,type Sample,type Template,type Specification,type Result,type User,type ReportSetup} from '../shared/model.js';
 import {reportRows} from './template.js';
 import {environmentalProfiles,scannedEnvironmentalEquipment,resolveEnvironmentalLayout} from './environmental.js';
-import {resolveEnvironmentalEquipment,environmentalCriteria,environmentalSourceIssue,type EnvironmentalSelection,type EnvironmentalSnapshot} from '../shared/environmental.js';
+import {resolveEnvironmentalEquipment,environmentalKey,environmentalCriteria,environmentalSourceIssue,type EnvironmentalSelection,type EnvironmentalSnapshot} from '../shared/environmental.js';
 import {documentContext,environmentalAreaType,environmentalNameActivity,environmentalProductKey} from '../shared/environmental-routing.js';
 export const storage=path.resolve(process.env.PRIVATE_STORAGE||'private');
 export function privatePath(file:string){const p=path.resolve(storage,file);if(!p.startsWith(storage+path.sep))throw new Fault(400,'Invalid private file path');return p;}
@@ -437,6 +437,11 @@ export async function createAutomaticDraft(sampleId:string,actor:User,selection:
   const tests=environmentalCriteria(snapshot.profile,output);
   const specification={...setup.specification,tests,revision:hash(tests)};
   drafts.push(await createDraft(sampleId,specification.id,output.templateId,actor,specification,{...snapshot,output},false));
+ }
+ // Unswabbed points of a method are pre-marked N/A exactly as the analyst's N/A toggle would; labels matching no point are ignored.
+ for(const draft of drafts){
+  const skipped=new Set((snapshot.equipment?.skip?.[draft.environmentalSnapshot!.output.method==='accupoint'?'accupoint':'spcmy']||[]).map(environmentalKey));
+  if(skipped.size)draft.results=draft.results.map(r=>skipped.has(environmentalKey(r.location||''))&&canMarkSwabNotApplicable(draft,r)?{...r,state:'not_tested',reason:'N/A',qualifier:'',value:'',remarks:'',remarkMode:'automatic'} as Result:r);
  }
  if(snapshot.equipment){const active=await environmentalProfiles();if(snapshot.equipment.sources.some(source=>!active.some(p=>p.id===source.id&&p.active&&p.revision===source.revision)))throw new Fault(409,'Approved equipment definitions changed during setup. Reload before creating the session.');}
  const session={id:randomUUID(),members:drafts.map(d=>({draftId:d.id,outputId:d.environmentalSnapshot!.output.id,name:d.environmentalSnapshot!.output.mode==='open-plate'?'Envi Open Plate':d.environmentalSnapshot!.output.method==='accupoint'?'Accupoint':'SPCMY',method:d.environmentalSnapshot!.output.method}))};

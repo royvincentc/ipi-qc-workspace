@@ -9,6 +9,8 @@ export const equipmentSelectionSchema=z.object({
  equipmentRevision:z.string().max(20000).optional(),
  includeOpenPlate:z.boolean().optional(),
  equipment:z.array(z.object({id:z.string().trim().min(1).max(200),quantity:z.number().int().min(0).max(300),labels:z.array(z.string().trim().min(1).max(200)).max(300).optional()})).max(300).optional(),
+ /** Point labels not swabbed per method; those rows are pre-marked N/A when the paired drafts are created. */
+ skip:z.object({accupoint:z.array(z.string()).max(300).optional(),spcmy:z.array(z.string()).max(300).optional()}).optional(),
 });
 type Definition={profile:EnvironmentalProfile;output:EnvironmentalOutput;rows:EnvironmentalOutput['instances'];signature:string;conflict:boolean};
 const methods=['accupoint','spc-my'] as const;
@@ -89,7 +91,7 @@ export function resolveEnvironmentalEquipment(sample:Sample,productId:string,pro
   let issue:string|undefined;const parameters:EquipmentCatalog['items'][number]['parameters']=[];
   for(const method of methods){
    const choices=entry.byMethod.get(method)||[],label=method==='accupoint'?'Accupoint':'SPCMY';
-   if(!choices.length){issue=issue||`${label} has no approved definition for ${entry.name}.`;continue;}
+   if(!choices.length)continue;
    if(choices.some(c=>c.conflict)||new Set(choices.map(c=>c.signature)).size!==1){issue=issue||`Approved ${label} definitions conflict for ${entry.name}. Ask an administrator to reconcile the standards or layouts.`;continue;}
    const definition=choices[0],layout=templates.find(t=>t.id===definition.output.templateId);
    const problem=environmentalTemplateIssue(layout,definition.rows,sample.category);
@@ -97,6 +99,7 @@ export function resolveEnvironmentalEquipment(sample:Sample,productId:string,pro
    parameters.push(...definition.rows.map(r=>({method,test:r.test,label:r.label,criterion:r.criterion,unit:r.unit})));
   }
   const defaultLabels=selectedProfile?[...new Map(selectedProfile.outputs.filter(o=>o.mode==='surface').flatMap(o=>o.instances).filter(r=>environmentalKey(equipmentName(r.location))===id).map(r=>[environmentalKey(r.location),r.location])).values()]:undefined;
+  if(!parameters.length&&!issue)issue=`Accupoint and SPCMY have no approved definition for ${entry.name}.`;
   return {id,name:entry.name,defaultQuantity:entry.defaultQuantity,defaultLabels,issue,parameters};
  });
  base.equipment={revision,profileId:selection.profileId,items};
@@ -127,7 +130,7 @@ export function resolveEnvironmentalEquipment(sample:Sample,productId:string,pro
  for(const method of methods){
   let output:EnvironmentalOutput|undefined;const instances:EnvironmentalOutput['instances']=[];
   for(const quantity of quantities){
-   const definitionsForType=definitions.get(quantity.id)!.byMethod.get(method)!;
+   const definitionsForType=definitions.get(quantity.id)!.byMethod.get(method)||[];if(!definitionsForType.length)continue;
    const chosen=[...definitionsForType].sort((a,b)=>b.rows[0].date.localeCompare(a.rows[0].date)||a.profile.id.localeCompare(b.profile.id))[0];
    if(output&&(output.templateId!==chosen.output.templateId||output.templateRevision!==chosen.output.templateRevision))return fail('conflict',`Selected equipment uses incompatible ${method==='accupoint'?'Accupoint':'SPCMY'} layouts. Reconcile the approved definitions before combining it.`);
    output=output||{...chosen.output,id:method==='accupoint'?'accupoint':'spcmy',name:method==='accupoint'?'ACCUPOINT':'SPCMY',instances:[]};
@@ -135,13 +138,14 @@ export function resolveEnvironmentalEquipment(sample:Sample,productId:string,pro
    const item=items.find(i=>i.id===quantity.id)!;
    for(let index=0;index<quantity.quantity;index++)instances.push(...chosen.rows.map(r=>({...r,location:quantity.labels?.[index]||`${item.name} ${index+1}`})));
   }
+  if(!output)return fail('conflict',`Select equipment with an approved ${method==='accupoint'?'Accupoint':'SPCMY'} definition.`);
   if(instances.length>300)return fail('conflict',`${method==='accupoint'?'Accupoint':'SPCMY'} would exceed the 300-row report limit. Reduce the equipment quantities.`);
-  const complete={...output!,instances},layout=templates.find(t=>t.id===complete.templateId),issue=environmentalTemplateIssue(layout,instances,sample.category);
+  const complete={...output,instances},layout=templates.find(t=>t.id===complete.templateId),issue=environmentalTemplateIssue(layout,instances,sample.category);
   if(issue)return fail('conflict',issue);
   outputs.push(complete);
  }
  if(includeAir&&air){if(airIssue)return fail('conflict',airIssue);outputs.push({...air.output,id:'envi-open-plate',name:'Envi Open Plate'});used.set(air.profile.id,air.profile);}
  const sources=[...used.values()].sort((a,b)=>a.id.localeCompare(b.id)),profile=selectedProfile||sources[0];
  const output=outputs.find(o=>o.id===selection.outputId)||outputs[0];
- return {...base,outputs:outputs.map(({id,name,method,mode})=>({id,name,method,mode})),pairedOutputs:outputs,resolution:{status:'ready',message:`${labels.length} equipment points · ${outputs.map(o=>o.name).join(' + ')}`},snapshot:{profile,output,sourceFingerprint:sample.source.fingerprint,equipment:{selection:quantities,sources:sources.map(({id,revision,evidenceIds})=>({id,revision,evidenceIds})),revision}}};
+ return {...base,outputs:outputs.map(({id,name,method,mode})=>({id,name,method,mode})),pairedOutputs:outputs,resolution:{status:'ready',message:`${labels.length} equipment points · ${outputs.map(o=>o.name).join(' + ')}`},snapshot:{profile,output,sourceFingerprint:sample.source.fingerprint,equipment:{selection:quantities,...(parsed.data.skip?{skip:parsed.data.skip}:{}),sources:sources.map(({id,revision,evidenceIds})=>({id,revision,evidenceIds})),revision}}};
 }

@@ -96,12 +96,12 @@ test('PF2 compounding can add Spatula despite cosmetic historical incubation and
   assert.equal(resolve(selection,[selected,plain,conflicting],[template],activity).resolution.status,'conflict');
  }
 });
-test('a selected single-method pattern cannot silently drop the required Accupoint report',()=>{
+test('a selected single-method pattern is selectable but cannot create a session without an Accupoint definition',()=>{
  const selected=profile('single-method',['Mixing Tank','Spatula 1','Spatula 2','Stainless Drum 1','Stainless Drum 2','Stainless Drum 3','Stainless Drum 4','Stainless Pail 1','Stainless Pail 2','Stainless Pail 3']);
  selected.outputs=selected.outputs.filter(output=>output.method==='spc-my');
  const setup=resolve({profileId:selected.id},[selected]);
- assert.deepEqual(setup.equipment.items.map((item:any)=>[item.name,item.defaultQuantity,item.issue]),[['Mixing Tank',1,'Accupoint has no approved definition for Mixing Tank.'],['Spatula',2,'Accupoint has no approved definition for Spatula.'],['Stainless Drum',4,'Accupoint has no approved definition for Stainless Drum.'],['Stainless Pail',3,'Accupoint has no approved definition for Stainless Pail.']]);
- assert.equal(setup.resolution.status,'selection');
+ assert.deepEqual(setup.equipment.items.map((item:any)=>[item.name,item.defaultQuantity,item.issue]),[['Mixing Tank',1,undefined],['Spatula',2,undefined],['Stainless Drum',4,undefined],['Stainless Pail',3,undefined]]);
+ assert.equal(setup.resolution.status,'conflict');assert.match(setup.resolution.message,/approved Accupoint definition/);
  const selection={profileId:selected.id,equipmentRevision:setup.equipment.revision,equipment:[{id:'mixing tank',quantity:1}]};
  assert.equal(resolve(selection,[selected]).resolution.status,'conflict');
  const nonsequential=profile('nonsequential',['Stainless Drum 3','Stainless Drum 4']);nonsequential.outputs=nonsequential.outputs.filter(output=>output.method==='spc-my');
@@ -148,7 +148,7 @@ test('invalid quantities, unknown equipment, duplicate labels and output overflo
 test('criteria conflicts, missing companion coverage, changed templates and stale source revisions are explicit',()=>{
  const conflict=structuredClone(profiles);conflict[1].outputs[0].instances[0].criterion='Not more than 200 RLU';
  assert.match(resolve({},conflict).equipment.items.find((i:any)=>i.id==='stainless drum').issue,/conflict/i);assert.equal(resolve(select(),conflict).resolution.status,'conflict');
- const singleMethod=structuredClone(profiles);singleMethod.forEach(p=>p.outputs=p.outputs.filter(o=>o.method==='spc-my'));assert.ok(resolve({},singleMethod).equipment.items.every((item:any)=>item.issue?.includes('Accupoint')));assert.equal(resolve(select(),singleMethod).resolution.status,'conflict');
+ const singleMethod=structuredClone(profiles);singleMethod.forEach(p=>p.outputs=p.outputs.filter(o=>o.method==='spc-my'));assert.ok(resolve({},singleMethod).equipment.items.every((item:any)=>!item.issue));assert.equal(resolve(select(),singleMethod).resolution.status,'conflict');
  assert.equal(resolve(select(),profiles,[{...template,revision:'layout-2'}]).resolution.status,'conflict');
  const changed=structuredClone(profiles);changed[0].revision='changed';assert.equal(resolve(select(),changed).resolution.status,'conflict');
  assert.equal(resolve(select(),profiles,[template],{...sample,source:{...sample.source,fingerprint:'changed-source'}}).resolution.status,'conflict');
