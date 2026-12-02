@@ -1,9 +1,22 @@
 import {useId,useState} from 'react';
 import {Minus,Plus,Layers,Check} from './components/LabIcons';
-import type {EquipmentCatalog,EquipmentQuantity} from '../shared/environmental';
+import type {EquipmentCatalog,EquipmentQuantity,EquipmentSkip as PointSkip} from '../shared/environmental';
 import {SearchInput} from './ui';
 
-export function EnvironmentalEquipment({catalog,value,disabled,onChange}:{catalog:EquipmentCatalog;value:EquipmentQuantity[];disabled:boolean;onChange:(value:EquipmentQuantity[])=>void}){
+const methods=[['accupoint','Accupoint'],['spcmy','SPCMY']] as const;
+const labelKey=(label:string)=>label.trim().toLowerCase();
+export const pointLabels=(catalog:EquipmentCatalog,value:EquipmentQuantity[])=>value.filter(q=>Number.isInteger(q.quantity)&&q.quantity>0&&q.quantity<=300).flatMap(q=>{const name=catalog.items.find(i=>i.id===q.id)?.name;return Array.from({length:q.quantity},(_,i)=>q.labels?.[i]??`${name} ${i+1}`);});
+/** Keeps only skipped labels still in the selection, in point order; undefined when every point is swabbed so requests omit it. */
+export function activeSkip(skip:PointSkip,labels:string[]):PointSkip|undefined{
+ const next:PointSkip={};
+ for(const [method] of methods){const keys=new Set((skip[method]||[]).map(labelKey)),list=labels.filter(l=>keys.has(labelKey(l)));if(list.length)next[method]=list;}
+ return Object.keys(next).length?next:undefined;
+}
+
+export function EnvironmentalEquipment({catalog,value,disabled,onChange,skip={},onSkipChange=()=>{}}:{catalog:EquipmentCatalog;value:EquipmentQuantity[];disabled:boolean;onChange:(value:EquipmentQuantity[])=>void;skip?:PointSkip;onSkipChange?:(skip:PointSkip)=>void}){
+ const labels=pointLabels(catalog,value),skipped=Object.fromEntries(methods.map(([m])=>[m,new Set((skip[m]||[]).map(labelKey))])) as Record<keyof PointSkip,Set<string>>;
+ const swabbed=(method:keyof PointSkip)=>labels.filter(l=>!skipped[method].has(labelKey(l))).length;
+ const tick=(method:keyof PointSkip,label:string,on:boolean)=>onSkipChange({...skip,[method]:on?(skip[method]||[]).filter(l=>labelKey(l)!==labelKey(label)):[...(skip[method]||[]),label]});
  const id=useId(),[query,setQuery]=useState(''),[quantityText,setQuantityText]=useState<Record<string,string>>({}),[manualId,setManualId]=useState(''),[manualQuantity,setManualQuantity]=useState('1');
  const selected=value.filter(q=>q.quantity>0),total=selected.reduce((n,q)=>n+q.quantity,0);
  const change=(equipmentId:string,quantity:number)=>{
@@ -31,7 +44,14 @@ export function EnvironmentalEquipment({catalog,value,disabled,onChange}:{catalo
    <label className="field"><span>Quantity to add</span><input type="number" inputMode="numeric" min={1} max={300} step={1} value={manualQuantity} disabled={disabled} onChange={e=>setManualQuantity(e.target.value)}/></label>
    <button type="button" className="button secondary" disabled={disabled||!manualItem||Boolean(manualItem.issue)||!Number.isInteger(quantity)||quantity<1||quantity>300} onClick={()=>{change(manualId,quantity);setManualId('');setManualQuantity('1');}}>Add equipment <Plus size={16}/></button>
   </div><p id={id+'-manual-status'} className="muted" role="status">{manualItem?.issue||(!available.length?'All discovered equipment is already selected. Change its quantity above.':'Choose equipment and enter how many were sampled. Point labels can be edited below.')}</p></details>
-  <div className="equipment-count" role="status" aria-live="polite"><Check size={17} aria-hidden="true"/><span>{selected.length?`${selected.length} equipment types · ${total} sampling points`:'Select equipment to start'}<small>The same points appear in both method tables; measurements stay separate.</small></span></div>
-  {selected.length?<details className="equipment-labels"><summary>Edit equipment point labels <span>Optional</span></summary><p className="muted">Numbers are labels within this session. Enter the observed equipment identifiers here when they differ.</p>{selected.filter(q=>Number.isInteger(q.quantity)&&q.quantity<=300).map(q=>{const item=catalog.items.find(i=>i.id===q.id)!;return <fieldset key={q.id}><legend>{item.name}</legend><div className="equipment-label-grid">{Array.from({length:q.quantity},(_,index)=><label key={index}><span>Point {index+1}</span><input disabled={disabled} maxLength={200} value={q.labels?.[index]??`${item.name} ${index+1}`} onChange={e=>{const labels=Array.from({length:q.quantity},(_,i)=>q.labels?.[i]??`${item.name} ${i+1}`);labels[index]=e.target.value;onChange(value.map(item=>item.id===q.id?{...item,labels}:item));}}/></label>)}</div></fieldset>;})}</details>:null}
+  <div className="equipment-count" role="status" aria-live="polite"><Check size={17} aria-hidden="true"/><span>{selected.length?`${selected.length} equipment types · ${total} sampling points`:'Select equipment to start'}<small>Every point appears in both method reports; points not swabbed for a method print as not tested. Measurements stay separate.</small></span></div>
+  {selected.length?<details className="equipment-labels"><summary>Edit equipment point labels <span>Optional</span></summary><p className="muted">Numbers are labels within this session. Enter the observed equipment identifiers here when they differ. Untick a method for points not swabbed with it.</p>
+   <div className="equipment-method-summary"><p><span>Accupoint: {swabbed('accupoint')} of {labels.length}</span><span>SPCMY: {swabbed('spcmy')} of {labels.length}</span></p><div>
+    <button type="button" className="button secondary small" disabled={disabled} onClick={()=>onSkipChange({...skip,spcmy:[]})}>All SPCMY</button>
+    <button type="button" className="button secondary small" disabled={disabled} onClick={()=>onSkipChange({...skip,accupoint:[...(skip.spcmy||[])]})}>Same as SPCMY</button>
+    <button type="button" className="button secondary small" disabled={disabled} onClick={()=>onSkipChange({...skip,accupoint:labels})}>Clear Accupoint</button>
+   </div></div>
+   {selected.filter(q=>Number.isInteger(q.quantity)&&q.quantity<=300).map(q=>{const item=catalog.items.find(i=>i.id===q.id)!;return <fieldset key={q.id}><legend>{item.name}</legend><div className="equipment-label-grid">{Array.from({length:q.quantity},(_,index)=>{const label=q.labels?.[index]??`${item.name} ${index+1}`;return <div className="equipment-point" key={index}><label><span>Point {index+1}</span><input disabled={disabled} maxLength={200} value={label} onChange={e=>{const labels=Array.from({length:q.quantity},(_,i)=>q.labels?.[i]??`${item.name} ${i+1}`);labels[index]=e.target.value;onSkipChange(Object.fromEntries(methods.map(([m])=>[m,(skip[m]||[]).map(l=>labelKey(l)===labelKey(label)?e.target.value:l)])));onChange(value.map(item=>item.id===q.id?{...item,labels}:item));}}/></label>
+    <div className="equipment-point-methods">{methods.map(([method,name])=><label key={method}><input type="checkbox" disabled={disabled} aria-label={`${label || `Point ${index+1}`} swabbed for ${name}`} checked={!skipped[method].has(labelKey(label))} onChange={e=>tick(method,label,e.target.checked)}/><span>{name}</span></label>)}</div></div>;})}</div></fieldset>;})}</details>:null}
  </section>;
 }

@@ -140,6 +140,13 @@
 .equipment-label-grid label { display:grid;gap:5px;min-width:0; }
 .equipment-label-grid label span { font-size:12px; }
 .equipment-label-grid input { min-width:0;width:100%; }
+.equipment-point { display:grid;gap:6px;min-width:0; }
+.equipment-point-methods { display:flex;flex-wrap:wrap;gap:4px 16px; }
+.equipment-label-grid .equipment-point-methods label { display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer; }
+.equipment-label-grid .equipment-point-methods input { width:16px;height:16px;flex:0 0 auto;accent-color:var(--accent); }
+.equipment-method-summary { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0 4px;padding:10px 0;border-block:1px solid var(--border); }
+.equipment-method-summary p { display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;color:var(--text-primary);font-variant-numeric:tabular-nums; }
+.equipment-method-summary > div { display:flex;flex-wrap:wrap;gap:6px; }
 .report-setup-loading { padding:12px 0;color:var(--text-secondary);font-size:13px; }
 .equipment-preview-ready { padding:18px 0;margin:12px 0;border-top:1px solid var(--border-subtle); }
 .report-preview-heading { display:flex;align-items:center;gap:18px; }
@@ -225,7 +232,7 @@ dialog.workspace-dialog.report-confirmation-dialog .report-confirmation .form-fo
  .reports-workbench .report-setup-panel { padding:20px; }
  .reports-layout { gap:20px; }.equipment-choice { gap:8px;padding:12px 0; }.equipment-include { gap:10px; }.equipment-include strong { font-size:13px; }
  .reports-workbench button,.reports-workbench .button,.reports-workbench .remark-reset,.reports-workbench .draft-method-open,.report-confirmation button,.reports-workbench .page-heading-action .button { min-height:44px; }.reports-workbench .equipment-quantity button { min-height:44px;min-width:44px; }.reports-workbench .equipment-quantity input { width:42px;min-height:44px; }
- .equipment-standards { margin-left:28px; }.equipment-label-grid { grid-template-columns:minmax(0,1fr); }
+ .equipment-standards { margin-left:28px; }.equipment-label-grid { grid-template-columns:minmax(0,1fr); }.equipment-label-grid .equipment-point-methods label { min-height:44px; }
  .report-setup-footer { flex-direction:column;align-items:stretch;gap:14px; }.report-setup-footer small { max-width:none; }.report-setup-footer .button { width:100%;min-height:44px; }
  .saved-reports-list { grid-template-columns:minmax(0,1fr); }.report-pagination .button { min-height:44px; }
  .reports-editor .result-entry-row { grid-template-columns:minmax(0,1fr);gap:14px; }.reports-editor .test-title { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px; }

@@ -87,8 +87,10 @@ export function initializeResultRemarks(d:Pick<Draft,'sample'|'specification'|'r
 export function overallAnalystRemarks(d:Pick<Draft,'sample'|'specification'|'results'|'environmentalSnapshot'>):string{
  if(isEvaluationMonitoring(d))return 'FOR EVALUATION';
  const output=d.environmentalSnapshot?.output;
+ // Swab points marked N/A are neither passed nor failed; they must not block the overall remark.
+ const applicable=(r?:Result)=>!r||!isSwabNotApplicable(d,r);
  if(output?.mode==='surface'&&['accupoint','spc-my'].includes(output.method)){
-  const rows=d.specification.tests.map(t=>({test:t,result:d.results.find(r=>resultKey(r)===resultKey(t))}));
+  const rows=d.specification.tests.map(t=>({test:t,result:d.results.find(r=>resultKey(r)===resultKey(t))})).filter(({result:r})=>applicable(r));
   const failed=rows.filter(({result:r})=>r?.state==='entered'&&r.remarks.trim().toLowerCase()==='failed').map(({test:t})=>`Failed in ${t.label}${t.location?' for '+[t.location,t.stage,t.replicate,t.channel].filter(Boolean).join(' · '):''}`);
   if(failed.length)return failed.length===1?failed[0]:failed.slice(0,-1).join(', ')+', and '+failed[failed.length-1];
   return rows.length&&rows.every(({result:r})=>r?.state==='entered'&&r.remarks.trim().toLowerCase()==='passed')?'Passed':'';
