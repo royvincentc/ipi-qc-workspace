@@ -68,3 +68,17 @@ test('not-tested result does not satisfy a required test',()=>{const d=draft();d
 test('numeric unit mismatch blocks generation',()=>{const d=draft();d.results[0].unit='cfu/mL';assert.match(reportIssues(d).join(),/unit/);});
 test('negative finding is distinct from not entered',()=>{const d=draft();d.specification.tests[0].type='finding';d.specification.tests[0].criterion='Negative';d.specification.tests[0].unit='';d.results[0].unit='';d.results[0].value='Negative';assert.deepEqual(reportIssues(d),[]);d.results[0].state='not_entered';assert.match(reportIssues(d).join(),/required/);});
 test('container instances each require their own observation',()=>{const d=draft();d.specification.tests.push({...d.specification.tests[0],location:'Bottle 2'});assert.match(reportIssues(d).join(),/Bottle 2/);});
+const december=['DATE RECEIVED','FACILITY','ML Number','PRODUCT','Area','Category','Cat No.','Temperature','Relative\nHumidity','BATCH NO.','AREA/EQUIPMENT MONITORED','ACCUPOINT SAMPLERS USED','PLATES USED','RECEIVED BY','ANALYZED BY','PROCEED BY /\nREAD BY:','DATE \nANALYZED','DATE \nRELEASED','STATUS','REMARKS'];
+function decemberSheet(headers=december):Sheet{const rows:unknown[][]=Array.from({length:20},()=>[]);rows[0][0]='ENVIRONMENTAL MONITORING\nQC MICRO LABORATORY\nDECEMBER 2026';headers.forEach((v,i)=>rows[3][i]=v);return {name:'December (ENVI) 2026',id:11,rows,rowCount:20,merges:['A1:T3']};}
+test('environmental tab with Cat No., Temperature and Relative Humidity columns is read by header',()=>{
+ const s=decemberSheet();s.rows[4]=['12/02/2026','PF1','ML-EM-26-0646','Herbycin Syrup (Weighing)','Compounding','Regular','','25','60','B1','','','','Analyst','','','','','','Needs review'];
+ const layout=sourceLayout(s,'EM',undefined,new Date('2026-12-02T01:00:00Z'),'Asia/Manila');
+ assert.deepEqual([layout.header,layout.first,layout.end,layout.fields.temperature,layout.fields.relativeHumidity,layout.fields.remarks],[4,5,19,7,8,19]);
+ const row=sectionRows(s,'EM',undefined,layout).find(r=>r.row===5)!;assert.equal(row.occupied,true);assert.equal(row.ml,'ML-EM-26-0646');
+ assert.equal(allocate([s],'EM',new Date('2026-12-02T01:00:00Z'),'Asia/Manila').range,'A6:T6');
+});
+test('environmental tab keeps the older 18-column layout working and rejects unreadable headers',()=>{
+ const old=sheet('November (ENVI) 2026','EM');assert.doesNotThrow(()=>validateLayout(old,'EM'));
+ assert.throws(()=>validateLayout(decemberSheet(december.map(h=>h==='PRODUCT'?'':h)),'EM'),/header/i);
+ assert.throws(()=>validateLayout(decemberSheet([...december.slice(0,19),'PRODUCT']),'EM'),/header/i);
+});
