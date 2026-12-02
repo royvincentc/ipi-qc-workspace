@@ -59,7 +59,8 @@ export function environmentalStageKey(row:{test:string;stage?:string}){
  // Conventional surface-method incubation headings are layout text; other stages retain their identity.
  return row.test==='SPC'&&/^after 48 (?:hours|hrs\.?) of\s*incubation(?: period)?:?$/.test(stage)||row.test==='MY'&&/^after 5\s*-\s*7 days of\s*incubation(?: period)?:?$/.test(stage)?'':stage;
 }
-export const processArea=(value:string)=>environmentalKey(value.replace(/\([^()]*\)/g,'')).replace(/^for\s+/,'').replace(/\s+area$/,'').replace(/^(compounding|filling|weighing)\s+(?:tanks|utensils|utesils)$/,'$1');
+// Weighing is a compounding sub-area: approved plans list Weighing Utensils under Compounding.
+export const processArea=(value:string)=>environmentalKey(value.replace(/\([^()]*\)/g,'')).replace(/^for\s+/,'').replace(/\s+area$/,'').replace(/^(compounding|filling|weighing)\s+(?:tanks|utensils|utesils)$/,'$1').replace(/^weighing$/,'compounding');
 export function environmentalActivityDate(sample:Sample){
  const raw=sample.received.match(/(?:\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})/)?.[0];
  const slash=raw?.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
