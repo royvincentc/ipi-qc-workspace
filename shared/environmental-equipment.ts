@@ -43,7 +43,7 @@ export function resolveEnvironmentalEquipment(sample:Sample,productId:string,pro
   return selection.equipment?.some(q=>q.quantity>0)?{profiles:legacy.profiles,outputs:legacy.outputs,otherOutputs,resolution:{status:'conflict',message:'Equipment quantities require approved surface-swab outputs for this activity. Reload the applicable monitoring output.'}}:{...legacy,otherOutputs};
  }
  const surface=applicable.filter(p=>p.outputs.some(o=>o.mode==='surface'));
- const hints=[...new Set([...environmentalNameActivity(sample.name),...environmentalActivityWords(sample.fields.area||'').filter(word=>word==='tanks'||word==='utensils')])];
+ const hints=[...new Set([...environmentalNameActivity(sample.name),...environmentalActivityWords(sample.fields.area||'').filter(word=>word==='tanks'||word==='utensils'||word==='weighing')])];
  const ranked=surface.filter(contextMatches).map(profile=>{
   const activity=environmentalActivityWords(`${profile.equipmentSet} ${profile.areaType||''}`);
   const words=new Set([...environmentalActivityWords(profile.area),...(activity.length?activity:environmentalNameActivity(profile.product))]);

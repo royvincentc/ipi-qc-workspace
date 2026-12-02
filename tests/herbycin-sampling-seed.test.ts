@@ -68,6 +68,12 @@ test('owner-authorized Herbycin patterns publish once, restore evidence, respect
  const weighingSetup=await resolveReportSetup(weighingSample.id,{},true);
  const weighingProfile=weighingSetup.environmental!.profiles.find(p=>p.id===weighingSetup.environmental!.suggestedProfileId);
  assert.equal(weighingProfile?.equipmentSet,'Weighing Utensils');
+ // Logbooks record the Weighing activity with Area "Weighing"; it still resolves the Compounding plan.
+ const weighingAreaSample={...weighingSample,id:'herbycin-weighing-area-sample',ml:'ML-EM-26-9004',fields:{...weighingSample.fields,area:'Weighing'}};
+ await db.query('INSERT INTO samples(id,data) VALUES($1,$2)',[weighingAreaSample.id,JSON.stringify(weighingAreaSample)]);
+ const weighingAreaSetup=await resolveReportSetup(weighingAreaSample.id,{},true);
+ assert.notEqual(weighingAreaSetup.layoutResolution?.status,'missing');
+ assert.equal(weighingAreaSetup.environmental!.profiles.find(p=>p.id===weighingAreaSetup.environmental!.suggestedProfileId)?.equipmentSet,'Weighing Utensils');
  for(const pattern of profiles.filter(p=>p.active&&p.productId==='herbycin-tanks')){
   const resolved=await resolveReportSetup(tanksSample.id,{profileId:pattern.id},true);
   assert.equal(resolved.layoutResolution?.status,'ready');assert.equal(resolved.environmental!.snapshot!.profile.areaType,pattern.equipmentSet);
