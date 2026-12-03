@@ -43,6 +43,46 @@ try {
   assert.equal(focus.tag, 'BUTTON', 'keyboard focus must reach the button');
   assert.equal(focus.outline, 'rgb(255, 32, 112)', 'focus ring uses --accent');
   console.log(`PASS redesign shell 1440px: dark theme, bg-app, Geist, rose focus ring, text-3 contrast ${state.contrast.toFixed(2)}`);
+
+  // Shell behaviour needs the real app: run the demo server (DEMO_MODE=true npm run dev) and pass its Vite URL.
+  const base = process.env.BASE_URL;
+  if (!base) {
+    console.log('SKIP app shell checks: set BASE_URL to the running demo Vite URL, e.g. BASE_URL=http://127.0.0.1:5173');
+  } else {
+    const desktop = await browser.newPage({viewport: {width: 1440, height: 900}});
+    await desktop.goto(base + '/');
+    const rail = desktop.locator('.shell-rail');
+    await rail.waitFor();
+    assert.equal(await rail.locator('a[href]').count(), 9, 'rail has 9 destinations for the demo administrator');
+    assert.equal(await desktop.locator('.workspace-tabs').count(), 0, 'old tab strip is gone');
+    await desktop.locator('.shell-topbar').getByRole('link', {name: 'Log sample'}).click();
+    await desktop.waitForURL(url => new URL(url).pathname === '/new');
+    await desktop.keyboard.press('Control+k');
+    await desktop.getByLabel('Find a sample anywhere').waitFor();
+    assert.equal(await desktop.locator('dialog .cmd-group[aria-label="Destinations"] a').count(), 9, 'palette lists destinations');
+    await desktop.keyboard.press('Escape');
+    await desktop.locator('dialog.sample-search-dialog').waitFor({state: 'detached'});
+    await desktop.close();
+    console.log('PASS app shell 1440px: 9 rail links, no tab strip, Log sample -> /new, Ctrl+K palette opens and Escape closes');
+
+    const phone = await browser.newPage({viewport: {width: 390, height: 844}});
+    await phone.goto(base + '/');
+    const dock = phone.locator('.shell-dock');
+    await dock.waitFor();
+    assert.equal(await dock.locator(':scope > a, :scope > button').count(), 5, 'dock has 5 controls');
+    assert.equal(await phone.locator('.shell-rail').isVisible(), false, 'rail hidden on phone');
+    const more = phone.locator('.mobile-menu-button');
+    await more.click();
+    const sheet = phone.locator('dialog.more-sheet');
+    await sheet.waitFor();
+    assert.equal(await sheet.evaluate(el => el.open), true);
+    await phone.keyboard.press('Escape');
+    await phone.waitForFunction(() => !document.querySelector('dialog.more-sheet')?.open);
+    assert.equal(await more.evaluate(el => el === document.activeElement), true, 'focus returns to More');
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= 390), 'no horizontal page scroll at 390');
+    await phone.close();
+    console.log('PASS app shell 390px: 5-control dock, More sheet opens, Escape closes and returns focus, no horizontal scroll');
+  }
 } finally {
   await browser.close();
 }

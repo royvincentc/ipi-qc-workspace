@@ -26,7 +26,7 @@ export function SelectionMotion(){
     const layers=new Map<HTMLElement,HTMLElement>();
     const update=()=>{
       frame=0;
-      document.querySelectorAll<HTMLElement>('.workspace-tabs,.tabs,.intake-mode,.worksheet-type-tabs,.assay-selector').forEach(group=>{
+      document.querySelectorAll<HTMLElement>('.tabs,.intake-mode,.worksheet-type-tabs,.assay-selector').forEach(group=>{
         const selected=group.querySelector<HTMLElement>(':scope > .active,:scope > .selected,:scope > [aria-pressed="true"],:scope > [aria-selected="true"]');
         if(!selected){const layer=layers.get(group);if(layer)layer.hidden=true;return;}
         let layer=layers.get(group);
@@ -37,7 +37,7 @@ export function SelectionMotion(){
         layer.style.width=`${rect.width}px`;layer.style.height=`${rect.height}px`;
         layer.style.transform=`translate(${rect.left-bounds.left+group.scrollLeft}px,${rect.top-bounds.top+group.scrollTop}px)`;
       });
-      const sidebar=document.querySelector<HTMLElement>('.sidebar');
+      const sidebar=document.querySelector<HTMLElement>('.shell-rail');
       const selected=sidebar?.querySelector<HTMLElement>('a.active');
       if(sidebar&&selected){
         let layer=layers.get(sidebar);
@@ -51,7 +51,7 @@ export function SelectionMotion(){
     const observer=new MutationObserver(() => schedule());
     observer.observe(document.querySelector('.app')!,{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected','aria-current'],childList:true});
     const resizeObserver=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>schedule()):null;
-    document.querySelectorAll<HTMLElement>('.app,.topbar,.workspace-tabs,.tabs,.intake-mode,.worksheet-type-tabs,.assay-selector,.sidebar').forEach(el=>resizeObserver?.observe(el));
+    document.querySelectorAll<HTMLElement>('.app,.shell-topbar,.tabs,.intake-mode,.worksheet-type-tabs,.assay-selector,.shell-rail').forEach(el=>resizeObserver?.observe(el));
     void document.fonts?.ready?.then(schedule);
     let tabFrame=0;
     const tabChange=(event:MouseEvent)=>{
