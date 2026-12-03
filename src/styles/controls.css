@@ -2,6 +2,46 @@
    Scoped to the workspace with :where() so the login screen keeps its own controls and specificity stays flat.
    Legacy route sheets still own layout (width, flex, grid placement); this layer owns paint, shape and motion. */
 @layer components {
+  :where(main :is(button, [role="button"], a.button)[data-variant="primary"],
+  main button.primary, main .button-primary, main .btn-primary, main .button.primary) {
+    color: var(--accent-ink);
+    background: var(--accent-action);
+    border-color: var(--accent-action);
+  }
+  :where(.route-mark, .page-title-mark, [data-route-mark]) { color: var(--accent); }
+  @media (max-width: 640px) {
+  :where(main .panel.padded) { padding: 14px; }
+  }
+  @media (max-width: 640px) {
+  :where(main .page-heading) { margin-bottom: 12px; padding-bottom: 8px; }
+  :where(main .page-heading-copy > p) { margin-top: 5px; font-size: 12px; line-height: 1.4; }
+  :where(main .page-heading-action .button) { min-height: 36px; padding: 6px 10px; }
+  :where(main .panel.padded > p) { margin-block: 8px; font-size: 12px; line-height: 1.4; }
+  :where(main .panel.padded .section-heading) { margin-bottom: 8px; }
+  }
+  @media (max-width: 360px) {
+  :where(main .page-heading) { margin-bottom: 8px; padding-bottom: 4px; }
+  :where(main .panel.padded > p) { margin-block: 4px; font-size: 11px; line-height: 1.3; }
+  :where(main .panel.padded .section-heading) { margin-bottom: 4px; }
+  }
+  :where(.route-stage) { animation:route-notebook-enter var(--motion-enter) var(--motion-ease-out) both; }
+  :where(.app .data-table tbody tr) { animation:record-line-enter 260ms var(--motion-ease-out) both; }
+  :where(.app .data-table tbody tr:nth-child(1)) { animation-delay:20ms; }
+  :where(.app .data-table tbody tr:nth-child(2)) { animation-delay:45ms; }
+  :where(.app .data-table tbody tr:nth-child(3)) { animation-delay:55ms; }
+  :where(.app .data-table tbody tr:nth-child(4)) { animation-delay:75ms; }
+  :where(.app .data-table tbody tr:nth-child(5)) { animation-delay:95ms; }
+  :where(.app .data-table tbody tr:nth-child(n+6)) { animation-delay:110ms; }
+  :where(.app .badge) { transition:background-color var(--motion-state) ease-out,color var(--motion-state) ease-out,border-color var(--motion-state) ease-out; }
+  :where(.app .data-table tbody tr .badge) { animation:status-chip-enter 300ms var(--motion-ease-out) both; animation-delay:inherit; }
+  :where(.app .tabs button,.app [role="tab"]) { position:relative; overflow:hidden; }
+  :where(.app .category-card,.app .entity-items > button,.app .library-row,.app .test-card,.app .intake-review-row) {
+    transition:transform var(--motion-state) var(--motion-ease-out),background-color var(--motion-state) ease-out,border-color var(--motion-state) ease-out,box-shadow var(--motion-state) ease-out;
+  }
+  :where(.app .text-button) { transition:color var(--motion-quick) ease-out,background-color var(--motion-quick) ease-out,transform var(--motion-quick) var(--motion-ease-out); }
+  @media (prefers-reduced-motion:reduce) {
+  :where(.app .data-table tbody tr,.app .timeline-item) { transform:none!important; }
+  }
   .panel.padded > h2,.panel.padded > .section-heading h2 { letter-spacing:-.025em; }
   .panel.padded > p:first-of-type { max-width:680px;color:var(--text-secondary); }
   .form-grid { gap:12px; }

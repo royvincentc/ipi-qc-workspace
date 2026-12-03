@@ -2,6 +2,38 @@
    column, compact sticky command bar. The grid is .worksheet-grid (not the legacy .worksheet-table), so the
    old phone card layout and its !important "no frozen panes" rule no longer reach it. */
 @layer routes {
+  @media (max-width: 980px) {
+  :where(.worksheet-toolbar) { grid-template-columns: minmax(180px, 1fr) minmax(120px, auto) minmax(140px, auto); }
+  :where(.worksheet-page-size) { grid-column: 2 / 4; }
+  :where(main .worksheet-table-scroll) { overflow: visible; max-height: none; }
+  :where(.worksheet-note-value) { min-width: 0; }
+  }
+  @media (max-width: 680px) {
+  :where(.worksheet-page .page-heading) { align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  :where(.worksheet-page .page-heading-action) { flex: 0 0 auto; }
+  :where(.worksheet-page .page-heading-action .worksheet-refresh) { width: 44px; min-height: 44px; overflow: hidden; padding: 0; font-size: 0; gap: 0; }
+  :where(.worksheet-page .page-heading-action .worksheet-refresh svg) { flex: 0 0 auto; }
+  :where(.worksheet-panel) { overflow: hidden; }
+  :where(.worksheet-types) { padding-inline: 8px; }
+  :where(.worksheet-type-tab) { min-height: 44px; padding-inline: 10px; }
+  :where(.worksheet-toolbar) { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; padding: 12px; }
+  :where(.worksheet-search) { grid-column: 1 / -1; }
+  :where(.worksheet-search,.worksheet-search input) { min-height: 44px; }
+  :where(.worksheet-filter select) { min-height: 44px; }
+  :where(.worksheet-page-size) { grid-column: auto; }
+  :where(.worksheet-page .page-heading-action) { grid-column: 2; grid-row: 2; justify-self: end; }
+  :where(.worksheet-pagination) { gap: 9px; padding: 12px; }
+  :where(.worksheet-pagination > span) { flex: 1 1 100%; }
+  :where(.worksheet-page-actions) { flex: 1; }
+  :where(.worksheet-page-actions .button) { flex: 1; min-height: 44px; }
+  :where(.worksheet-pagination .worksheet-clear) { min-height: 44px; }
+  }
+  :where(.worksheet-table-scroll) { max-height:min(68vh,760px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+  :where(.worksheet-sort-button) { display:flex; width:100%; min-height:42px; align-items:center; justify-content:space-between; gap:8px; padding:0; color:inherit; font:inherit; font-size:10px; font-weight:600; letter-spacing:.045em; text-align:left; text-transform:uppercase; }
+  :where(.worksheet-sort-button svg) { flex:0 0 auto; color:var(--text-tertiary); opacity:.62; transition:color 130ms ease-out,opacity 130ms ease-out; }
+  @media (max-width:980px) {
+  :where(.worksheet-page .worksheet-table-scroll) { max-height:none; overflow:visible; scrollbar-gutter:auto; }
+  }
   .worksheet-page { min-width: 0; }
   .worksheet-panel { overflow: hidden; }
   .worksheet-refresh { white-space: nowrap; }
