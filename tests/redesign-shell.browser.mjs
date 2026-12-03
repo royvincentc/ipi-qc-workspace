@@ -27,15 +27,18 @@ try {
       theme: document.documentElement.dataset.theme,
       meta: document.querySelector('meta[name="theme-color"]').content,
       font: getComputedStyle(document.body).fontFamily,
+      primary: getComputedStyle(document.querySelector('.button.primary')).backgroundColor,
       contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05),
     };
   });
+  await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished))); // style tags land one by one, so colours transition
   const state = await read();
   assert.equal(state.theme, 'dark', 'html must be fixed to the dark theme');
   assert.equal(state.meta.toLowerCase(), '#0c0e09', 'browser chrome colour must match the page');
   assert.equal(state.body, 'rgb(12, 14, 9)', 'body uses --bg-app');
   assert.equal(state.workspace, 'rgb(12, 14, 9)', 'legacy .app-workspace tokens must be overridden');
   assert.match(state.font, /^"?Geist/, 'body font is Geist');
+  assert.equal(state.primary, 'rgb(255, 32, 112)', '.button.primary is neon');
   assert.ok(state.contrast >= 4.5, `--text-3 on --bg-app contrast ${state.contrast.toFixed(2)} must be >= 4.5`);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
@@ -64,6 +67,34 @@ try {
     await desktop.locator('dialog.sample-search-dialog').waitFor({state: 'detached'});
     await desktop.close();
     console.log('PASS app shell 1440px: 9 rail links, no tab strip, Log sample -> /new, Ctrl+K palette opens and Escape closes');
+
+    // Controls: selects stay keyboard-operable on the customizable path and on the native fallback.
+    // /new has no <select> in demo data, so the Samples filters stand in.
+    for (const fallback of [false, true]) {
+      const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+      await page.goto(base + '/samples');
+      const select = page.getByLabel('Sample type filter');
+      await select.waitFor();
+      if (fallback) await page.addStyleTag({content: 'select, select::picker(select) { appearance: auto !important; }'});
+      const look = await select.evaluate(el => ({appearance: getComputedStyle(el).appearance, bg: getComputedStyle(el).backgroundColor, base: CSS.supports('appearance', 'base-select')}));
+      if (!fallback && look.base) assert.equal(look.appearance, 'base-select', 'customizable select where supported');
+      assert.equal(look.bg, 'rgb(20, 23, 16)', 'select closed state uses --surface-1');
+      await select.focus();
+      for (const key of ['Space', 'ArrowDown', 'Enter']) { await page.keyboard.press(key); await page.waitForTimeout(120); } // let the picker open between keys
+      assert.equal(await select.evaluate(el => el.selectedIndex), 1, `select changes by keyboard (${fallback ? 'appearance: auto' : 'default'})`);
+      if (!fallback) {
+        await page.getByText('Visible columns').click();
+        const box = page.locator('main input[type="checkbox"]').first();
+        const before = await box.isChecked();
+        await box.focus();
+        await page.keyboard.press('Space');
+        assert.equal(await box.isChecked(), !before, 'checkbox toggles with Space');
+        const drawn = await box.evaluate(el => ({appearance: getComputedStyle(el).appearance, width: getComputedStyle(el).width}));
+        assert.deepEqual(drawn, {appearance: 'none', width: '18px'}, 'checkbox is the drawn 18px control');
+      }
+      await page.close();
+    }
+    console.log('PASS controls 1440px: select keyboard-operable (base-select and appearance:auto), checkbox toggles with Space');
 
     const phone = await browser.newPage({viewport: {width: 390, height: 844}});
     await phone.goto(base + '/');

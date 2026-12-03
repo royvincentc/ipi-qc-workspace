@@ -1,0 +1,594 @@
+/* Nocturne controls: buttons, fields, select, choice controls, segmented tabs.
+   Scoped to the workspace with :where() so the login screen keeps its own controls and specificity stays flat.
+   Legacy route sheets still own layout (width, flex, grid placement); this layer owns paint, shape and motion. */
+@layer components {
+  /* ---------- Buttons ---------- */
+  :where(.app-workspace) :is(.button, .reception-action-btn) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    background-image: none;
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -.005em;
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-std),
+      border-color var(--dur-fast) var(--ease-std),
+      box-shadow var(--dur-fast) var(--ease-std),
+      color var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) .button.small {
+    min-height: 32px;
+    padding: 6px 12px;
+    gap: 6px;
+    font-size: 12.5px;
+    border-radius: var(--radius-sm);
+  }
+
+  :where(.app-workspace) .button.primary {
+    border-color: var(--accent);
+    background: var(--accent) linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 55%);
+    color: var(--wine);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 0 rgba(0, 0, 0, .4), 0 6px 18px -10px rgba(255, 32, 112, .7);
+  }
+
+  :where(.app-workspace) :is(.button.secondary, .reception-action-btn) {
+    border-color: var(--line);
+    background: var(--surface-3);
+    color: var(--text-1);
+  }
+
+  :where(.app-workspace) .text-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-out);
+  }
+
+  :where(.app-workspace) .icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text-2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+  }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(.button, .reception-action-btn):hover:not(:disabled, [aria-disabled="true"]) {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      background-color: color-mix(in srgb, var(--surface-3), var(--text-1) 7%);
+    }
+
+    :where(.app-workspace) .button.primary:hover:not(:disabled, [aria-disabled="true"]) {
+      border-color: var(--accent-hover);
+      background-color: var(--accent-hover);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 1px 0 rgba(0, 0, 0, .4), 0 8px 24px -8px rgba(255, 32, 112, .55);
+    }
+
+    :where(.app-workspace) .text-button:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-hover); }
+
+    :where(.app-workspace) .icon-button:hover:not(:disabled) {
+      border-color: var(--line-strong);
+      background: var(--surface-3);
+      color: var(--text-1);
+    }
+  }
+
+  :where(.app-workspace) :is(.button, .reception-action-btn, .text-button):active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(.97);
+    transition-duration: var(--dur-press);
+  }
+
+  :where(.app-workspace) .icon-button:active:not(:disabled) {
+    transform: scale(.94);
+    transition-duration: var(--dur-press);
+  }
+
+  :where(.app-workspace) :is(.button, .reception-action-btn, .text-button, .icon-button):is(:disabled, [aria-disabled="true"]) {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* ---------- Fields ---------- */
+  :where(.app-workspace) label.field {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  :where(.app-workspace) label.field > span {
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1.4;
+  }
+
+  :where(.app-workspace) label.field > small {
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background-color: var(--surface-1);
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 1.4;
+    caret-color: var(--accent);
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, .25);
+    outline: none;
+    transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) textarea {
+    min-height: 108px;
+    resize: vertical;
+  }
+
+  :where(.app-workspace) :is(input, textarea)::placeholder {
+    color: var(--text-3);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):hover:not(:disabled, :focus) {
+      border-color: var(--line-strong);
+    }
+  }
+
+  /* Neon border + 3px halo reads as a 2px+ focus indicator; the outline would double it. */
+  :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible,
+  :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), textarea):focus {
+    border-color: var(--accent);
+    background-color: color-mix(in srgb, var(--surface-1), var(--accent) 3%);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(255, 32, 112, .22);
+    outline: none;
+  }
+
+  :where(.app-workspace) :is(input, select, textarea):user-invalid {
+    border-color: var(--critical);
+    box-shadow: 0 0 0 1px var(--critical), 0 0 0 4px var(--critical-bg);
+  }
+
+  :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):disabled {
+    border-style: dashed;
+    background-color: var(--bg-app);
+    color: var(--text-3);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  :where(.app-workspace) input:read-only:not([type="checkbox"], [type="radio"], :disabled) { background-color: var(--bg-app); }
+
+  /* Dates: dark native picker, neon calendar glyph. */
+  :where(.app-workspace) input:is([type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]) {
+    color-scheme: dark;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.app-workspace) input:is([type="date"], [type="datetime-local"], [type="month"], [type="week"])::-webkit-calendar-picker-indicator {
+    width: 18px;
+    height: 18px;
+    padding: 4px;
+    border-radius: 6px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff2070' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3.5 10h17'/%3E%3C/svg%3E") center / 16px no-repeat;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) input::-webkit-calendar-picker-indicator:hover { background-color: var(--accent-soft); }
+
+  /* Search wrappers own the box; their inner inputs are reset by legacy !important rules, so no double box. */
+  :where(.app-workspace) :is(.search.search-field, .settings-filter) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface-1);
+    color: var(--text-2);
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, .25);
+    outline: none;
+    transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) :is(.search.search-field, .settings-filter) > svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--accent); }
+  :where(.app-workspace) :is(.search.search-field, .settings-filter) input { flex: 1; min-height: 40px; }
+
+  :where(.app-workspace) :is(.search.search-field, .settings-filter):focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(255, 32, 112, .22);
+    outline: none;
+  }
+
+  /* ---------- Select ---------- */
+  :where(.app-workspace) select {
+    appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b8bca9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-size: 16px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+
+  :where(.app-workspace) select:is([multiple], [size]:not([size="1"])) {
+    padding-right: 12px;
+    background-image: none;
+  }
+
+  :where(.app-workspace) select option {
+    background-color: var(--surface-2);
+    color: var(--text-1);
+  }
+
+  @supports (appearance: base-select) {
+    :where(.app-workspace) select:not([multiple]),
+    :where(.app-workspace) select:not([multiple])::picker(select) {
+      appearance: base-select;
+    }
+
+    :where(.app-workspace) select:not([multiple]) {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding-right: 12px;
+      background-image: none;
+    }
+
+    :where(.app-workspace) select::picker-icon {
+      content: "";
+      width: 16px;
+      height: 16px;
+      margin-left: auto;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b8bca9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 16px no-repeat;
+      transition: rotate var(--dur-base) var(--ease-out);
+    }
+
+    :where(.app-workspace) select:open::picker-icon { rotate: 180deg; }
+    :where(.app-workspace) select:open { border-color: var(--accent); }
+
+    :where(.app-workspace) select::picker(select) {
+      min-width: anchor-size(width);
+      max-height: min(360px, 60dvh);
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      background: rgba(20, 23, 16, .82);
+      backdrop-filter: blur(18px) saturate(140%);
+      color: var(--text-1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 60px rgba(0, 0, 0, .55);
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+      transform-origin: top center;
+      transition:
+        opacity 180ms var(--ease-out),
+        translate 180ms var(--ease-out),
+        scale 180ms var(--ease-out),
+        overlay 180ms allow-discrete,
+        display 180ms allow-discrete;
+    }
+
+    :where(.app-workspace) select:not(:open)::picker(select) {
+      opacity: 0;
+      translate: 0 -4px;
+      scale: .98;
+    }
+
+    @starting-style {
+      :where(.app-workspace) select:open::picker(select) {
+        opacity: 0;
+        translate: 0 -4px;
+        scale: .98;
+      }
+    }
+
+    :where(.app-workspace) select option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+    }
+
+    :where(.app-workspace) select option:is(:hover, :focus-visible) {
+      background: var(--surface-3);
+      color: var(--text-1);
+      outline: none;
+    }
+
+    :where(.app-workspace) select option:checked {
+      background: var(--accent-soft);
+      color: var(--text-1);
+      font-weight: 600;
+    }
+
+    :where(.app-workspace) select option::checkmark {
+      order: 1;
+      margin-left: auto;
+      content: "";
+      width: 14px;
+      height: 14px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ff2070' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E") center / 14px no-repeat;
+    }
+
+    :where(.app-workspace) select option:disabled { opacity: .45; cursor: not-allowed; }
+  }
+
+  /* ---------- Checkbox and radio ---------- */
+  /* Result and outcome radios are visually hidden behind their segmented labels; leave them alone. */
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only) {
+    appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 5px;
+    background: var(--surface-1);
+    vertical-align: -3px;
+    cursor: pointer;
+    transform: none;
+    transition: background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  :where(.app-workspace) input[type="radio"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only) { border-radius: 50%; }
+
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only)::before {
+    content: "";
+    display: block;
+  }
+
+  /* Tick drawn left to right by a clip wipe. */
+  :where(.app-workspace) input[type="checkbox"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only)::before {
+    width: 12px;
+    height: 12px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230c0e09' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.2 6.3 2.4 2.4 5.2-5.6'/%3E%3C/svg%3E") center / 12px no-repeat;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--dur-fast) var(--ease-out);
+  }
+
+  :where(.app-workspace) input[type="radio"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only)::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--wine);
+    scale: 0;
+    transition: scale var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):hover:not(:disabled, :checked) {
+      border-color: var(--accent);
+    }
+  }
+
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):is(:checked, :indeterminate) {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(255, 32, 112, .16), 0 0 14px -2px rgba(255, 32, 112, .55);
+  }
+
+  :where(.app-workspace) input[type="checkbox"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):checked::before { clip-path: inset(0 0 0 0); }
+  :where(.app-workspace) input[type="radio"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):checked::before { scale: 1; }
+
+  :where(.app-workspace) input[type="checkbox"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):indeterminate::before {
+    width: 9px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--wine);
+    clip-path: none;
+  }
+
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* House checkbox label: box then text, wraps as a unit in inline lists. */
+  :where(.app-workspace) label.checkbox {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-inline-end: 18px;
+    padding-block: 4px;
+    color: var(--text-1);
+    line-height: 20px;
+    cursor: pointer;
+  }
+
+  :where(.app-workspace) label.checkbox > input { margin-top: 1px; }
+  :where(.app-workspace) label.checkbox:has(> input:disabled) { color: var(--text-3); cursor: not-allowed; }
+
+  /* ---------- Segmented controls ---------- */
+  :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs, .result-toggle) {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-1);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  :where(.app-workspace) .result-toggle { flex-wrap: wrap; overflow: visible; }
+
+  :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > :is(button, a, .tab),
+  :where(.app-workspace) .result-toggle-option span {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: pointer;
+    transition: color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  :where(.app-workspace) .result-toggle-option span { width: 100%; min-height: 40px; padding: 8px 10px; white-space: normal; text-align: center; }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > :is(button, a, .tab):hover:not(:disabled),
+    :where(.app-workspace) .result-toggle-option:hover input:not(:disabled, :checked) + span {
+      color: var(--text-1);
+    }
+  }
+
+  /* Selected without the motion layer (no JS, .worksheet-types, result radios): paint the segment itself. */
+  :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > :is(button, a, .tab):is(.active, .selected, [aria-pressed="true"], [aria-selected="true"], [aria-current="page"]),
+  :where(.app-workspace) .result-toggle-option input:checked + span {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(255, 32, 112, .38), 0 0 18px -6px rgba(255, 32, 112, .6);
+  }
+
+  :where(.app-workspace) .result-toggle-option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :where(.app-workspace) .result-toggle-option input:disabled + span { opacity: .45; cursor: not-allowed; }
+
+  /* SelectionMotion's travelling pill (src/Experience.tsx) carries the selected paint instead. */
+  :where(.app-workspace) .selection-host > :is(button, a, .tab):is(.active, .selected, [aria-pressed="true"], [aria-selected="true"]) {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :where(.app-workspace) .selection-layer:not([hidden]) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    display: block;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px rgba(255, 32, 112, .38), 0 0 18px -6px rgba(255, 32, 112, .6);
+    pointer-events: none;
+    transition: transform var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out), height var(--dur-base) var(--ease-out);
+  }
+
+  :where(.app-workspace) .selection-layer[hidden] { display: none; }
+
+  /* Swab method cards (kept class) select like large segments. */
+  :where(.app-workspace) .swab-method-switcher .button.swab-method[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text-1);
+  }
+
+  /* ---------- Touch ---------- */
+  @media (pointer: coarse) {
+    :where(.app-workspace) :is(.button:not(.swab-method), .reception-action-btn, .text-button, input:not([type="checkbox"], [type="radio"]), select),
+    :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > :is(button, a, .tab) {
+      min-height: 44px;
+    }
+
+    :where(.app-workspace) .icon-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+
+    /* 18px box, 44px hit area. */
+    :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only)::after {
+      content: "";
+      position: absolute;
+      inset: -13px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* 16px stops iOS zooming into focused fields. */
+    :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.app-workspace) :is(.button, .reception-action-btn, .text-button, .icon-button, input, select, textarea, .selection-layer),
+    :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"])::before,
+    :where(.app-workspace) select::picker(select),
+    :where(.app-workspace) select::picker-icon,
+    :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > *,
+    :where(.app-workspace) .result-toggle-option span {
+      transition: none;
+    }
+
+    :where(.app-workspace) :is(.button, .reception-action-btn, .text-button, .icon-button):is(:hover, :active) { transform: none; }
+  }
+}
