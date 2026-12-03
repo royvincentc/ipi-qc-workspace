@@ -71,6 +71,18 @@ try {
   const sheet = await drawer.evaluate(el => { const r = el.getBoundingClientRect(); return {bottom: Math.round(r.bottom), width: Math.round(r.width), vh: innerHeight, vw: innerWidth}; });
   assert.ok(sheet.bottom >= sheet.vh - 1 && sheet.width >= sheet.vw - 1, `assistant drawer is a bottom sheet on phone (${JSON.stringify(sheet)})`);
   console.log('PASS floating assistant 390px: trigger clear of fields and dock, drawer is a bottom sheet');
+  // Interface motion switch writes the same preference the workspace motion hook reads.
+  const motionPage = await browser.newPage({viewport: {width: 1440, height: 900}});
+  await stubAi(motionPage);
+  await motionPage.goto(base + '/settings?section=appearance');
+  const motionSwitch = motionPage.getByRole('switch', {name: 'Interface motion'});
+  await motionSwitch.waitFor();
+  if (await motionSwitch.isChecked()) await motionSwitch.click();
+  assert.equal(await motionPage.evaluate(() => localStorage.getItem('ipi.reception.motion')), 'off', 'motion switch off stores "off"');
+  await motionSwitch.click();
+  assert.equal(await motionPage.evaluate(() => localStorage.getItem('ipi.reception.motion')), 'on', 'motion switch on stores "on"');
+  console.log('PASS interface motion switch stores ipi.reception.motion on/off');
+  await motionPage.close();
 } finally {
   await browser.close();
 }
