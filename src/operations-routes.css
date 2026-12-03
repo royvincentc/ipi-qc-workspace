@@ -464,7 +464,7 @@
 }
 /* A quiet, low-profile Remotion strip per route keeps the working surfaces primary. */
 .app-workspace .workflow-film { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px; margin:0 0 16px; padding:4px 14px 4px 4px; border:1px solid var(--border); border-radius:14px; background:var(--bg-surface); color:var(--text-primary); contain:layout paint; }
-.workflow-film-art { position:relative; width:100%; min-width:0; height:86px; background:#0C0E09; border-radius:10px; pointer-events:none; }
+.workflow-film-art { position:relative; width:100%; min-width:0; height:86px; background:var(--wine); border-radius:10px; pointer-events:none; }
 .workflow-film-controls { position:relative; z-index:1; display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary); white-space:nowrap; }
 .workflow-film-controls>span { display:none; }
 .workflow-film-controls button { min-height:28px; border:1px solid var(--border); border-radius:999px; background:var(--bg-elevated); color:var(--text-primary); font:inherit; padding:3px 10px; cursor:pointer; }
@@ -532,7 +532,7 @@ dialog.workspace-dialog.sample-search-dialog { width:min(640px,calc(100vw - 32px
 .culture-loading > span { color:var(--text-secondary); font-size:14px; line-height:1.5; }
 .culture-loading.is-compact { display:flex; justify-content:flex-start; align-items:center; min-height:64px; padding:8px 0; gap:12px; text-align:left; }
 .culture-loading.is-compact > .login-film { flex:0 0 64px; width:64px; }
-#root > .culture-loading,.login-connecting .culture-loading { min-height:100dvh; width:100%; background:#0c0e09; color:#f6f7f2; }
+#root > .culture-loading,.login-connecting .culture-loading { min-height:100dvh; width:100%; background:var(--wine); color:#f6f7f2; }
 #root > .culture-loading > .login-film,.login-connecting .culture-loading > .login-film { width:min(100%,500px); }
 #root > .culture-loading > span,.login-connecting .culture-loading > span { color:#d9ddce; font-size:15px; }
 :root .login-connecting { padding:0; gap:0; }
