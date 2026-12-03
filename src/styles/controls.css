@@ -276,19 +276,21 @@
       appearance: base-select;
     }
 
+    /* No display here: route sheets hide some selects (e.g. the phone-only settings picker). */
     :where(.app-workspace) select:not([multiple]) {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding-right: 12px;
+      position: relative;
       background-image: none;
     }
 
+    /* Pinned like the fallback chevron, so the select's own display (set by route sheets) is untouched. */
     :where(.app-workspace) select::picker-icon {
       content: "";
+      position: absolute;
+      top: 50%;
+      right: 12px;
       width: 16px;
       height: 16px;
-      margin-left: auto;
+      margin-top: -8px;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b8bca9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 16px no-repeat;
       transition: rotate var(--dur-base) var(--ease-out);
     }
@@ -557,6 +559,341 @@
     color: var(--text-1);
   }
 
+  /* ---------- Surfaces ---------- */
+  :where(.app-workspace) .panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface-1);
+    background-image: none;
+    box-shadow: none;
+  }
+
+  /* One card level only: an inner panel is a raised area, not another bordered card. */
+  :where(.app-workspace) .panel .panel {
+    border-color: transparent;
+    border-radius: 14px;
+    background: var(--surface-2);
+  }
+
+  /* ---------- Status ---------- */
+  :where(.app-workspace) :is(.badge, .reception-status-badge, .reception-shift-badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 22px;
+    padding: 2px 9px 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  :where(.app-workspace) .badge::before {
+    content: "";
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: none;
+  }
+
+  :where(.app-workspace) :is(.reception-status-badge, .reception-shift-badge) .status-dot {
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+  }
+
+  :where(.app-workspace) :is(.badge.green, .reception-status-badge.status-released, .reception-shift-badge) {
+    border-color: color-mix(in srgb, var(--success) 32%, transparent);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  :where(.app-workspace) :is(.badge.amber, .reception-status-badge:is(.status-on-going, .status-ongoing, .status-pending, .status-in-progress, .status-for-retest)) {
+    border-color: color-mix(in srgb, var(--warning) 32%, transparent);
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  :where(.app-workspace) :is(.badge.red, .reception-status-badge:is(.status-failed, .status-fail, .status-rejected, .status-oos)) {
+    border-color: color-mix(in srgb, var(--critical) 40%, transparent);
+    background: var(--critical-bg);
+    color: var(--critical);
+  }
+
+  :where(.app-workspace) .badge.blue {
+    border-color: color-mix(in srgb, var(--info) 32%, transparent);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  :where(.app-workspace) :is(.badge.green, .reception-status-badge.status-released)::before { box-shadow: 0 0 8px color-mix(in srgb, var(--success) 70%, transparent); }
+  :where(.app-workspace) .badge.red::before { box-shadow: 0 0 8px color-mix(in srgb, var(--critical) 70%, transparent); }
+
+  :where(.app-workspace) .status-dot.live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--success) 70%, transparent);
+  }
+
+  /* ---------- Tables ---------- */
+  /* The worksheet keeps its own frozen-column table until its route task. */
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(20, 23, 16, .86);
+    backdrop-filter: blur(12px) saturate(140%);
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) td {
+    padding: 12px 16px; /* 20px line + padding = 44px row; no fixed height, phone card layouts turn cells into blocks */
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-1);
+    vertical-align: middle;
+  }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) tbody tr:last-child td { border-bottom: 0; }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) tbody tr {
+    transition: background-color var(--dur-fast) var(--ease-std);
+  }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) tbody tr:hover {
+      background: rgba(39, 44, 32, .4);
+    }
+  }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, table):not(.worksheet-table).compact :is(td, th) { padding-block: 8px; }
+
+  :where(.app-workspace) :is(.mono, .reception-id, td code) {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em;
+  }
+
+  :where(.app-workspace) :is(.table-wrap, .table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  /* ---------- Disclosure ---------- */
+  :where(.app-workspace) details > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  :where(.app-workspace) details > summary::-webkit-details-marker { display: none; }
+
+  :where(.app-workspace) details > summary:not(:has(svg)) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Summaries that bring their own icon keep it; text-only ones get the rotating chevron. */
+  :where(.app-workspace) details > summary:not(:has(svg))::after {
+    content: "";
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b8bca9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transition: rotate var(--dur-fast) var(--ease-out);
+  }
+
+  :where(.app-workspace) details[open] > summary:not(:has(svg))::after { rotate: 180deg; }
+
+  /* ---------- Dialog ---------- */
+  :where(.app-workspace) dialog.workspace-dialog {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-panel);
+    background: rgba(20, 23, 16, .84);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    color: var(--text-1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 40px 120px rgba(0, 0, 0, .6);
+    opacity: 1;
+    scale: 1;
+    animation: none;
+    transition: opacity var(--dur-base) var(--ease-out), scale var(--dur-base) var(--ease-out), overlay var(--dur-base) allow-discrete, display var(--dur-base) allow-discrete;
+  }
+
+  @starting-style {
+    :where(.app-workspace) dialog.workspace-dialog[open] { opacity: 0; scale: .96; }
+  }
+
+  :where(.app-workspace) dialog.workspace-dialog::backdrop {
+    background: rgba(6, 7, 4, .6);
+    backdrop-filter: blur(8px);
+    opacity: 1;
+    animation: none;
+    transition: opacity var(--dur-base) var(--ease-std), overlay var(--dur-base) allow-discrete, display var(--dur-base) allow-discrete;
+  }
+
+  @starting-style {
+    :where(.app-workspace) dialog.workspace-dialog[open]::backdrop { opacity: 0; }
+  }
+
+  :where(.app-workspace) dialog.workspace-dialog:not(.assistant-drawer) > .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+  }
+
+  :where(.app-workspace) dialog.workspace-dialog > .section-heading h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  /* The assistant drawer is the glass itself; its chat fills it without a second card. */
+  :where(.app-workspace) dialog.workspace-dialog.assistant-drawer {
+    overflow: hidden;
+    border-radius: 24px;
+    transform-origin: bottom right;
+  }
+
+  :where(.app-workspace) .assistant-drawer .floating-chat {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* ---------- Toast ---------- */
+  :where(.app-workspace) .toast {
+    position: fixed;
+    right: auto;
+    bottom: 24px;
+    left: calc(50% + var(--rail-w, 0px) / 2);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 8px 8px 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: rgba(20, 23, 16, .84);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    color: var(--text-1);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 50px rgba(0, 0, 0, .5);
+    translate: -50% 0;
+    animation: none;
+    transition: opacity var(--dur-enter) var(--ease-out), translate var(--dur-enter) var(--ease-out);
+  }
+
+  @starting-style {
+    :where(.app-workspace) .toast { opacity: 0; translate: -50% 16px; }
+  }
+
+  /* Neutral notices get the rare sun mark; errors get a labelled critical mark (role=alert carries the meaning). */
+  :where(.app-workspace) .toast::before {
+    content: "";
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sun);
+    box-shadow: 0 0 10px rgba(252, 255, 26, .55);
+  }
+
+  :where(.app-workspace) .toast.bad {
+    border-color: color-mix(in srgb, var(--critical) 55%, transparent);
+    background: color-mix(in srgb, rgba(20, 23, 16, .88), var(--critical) 8%);
+  }
+
+  :where(.app-workspace) .toast.bad::before {
+    content: "!";
+    display: grid;
+    place-items: center;
+    flex-basis: 20px;
+    width: 20px;
+    height: 20px;
+    background: var(--critical);
+    box-shadow: none;
+    color: var(--wine);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  :where(.app-workspace) .toast > span { flex: 1; min-width: 0; }
+
+  :where(.app-workspace) .toast > button {
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) .toast > button:hover { background: var(--surface-3); color: var(--text-1); }
+
+  /* ---------- Skeleton ---------- */
+  :where(.app-workspace) .skeleton {
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%) 0 0 / 200% 100%;
+    color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.app-workspace) .skeleton { animation: controls-shimmer 1.4s linear infinite; }
+  }
+
+  @keyframes controls-shimmer { to { background-position: -200% 0; } }
+
   /* ---------- Touch ---------- */
   @media (pointer: coarse) {
     :where(.app-workspace) :is(.button:not(.swab-method), .reception-action-btn, .text-button, input:not([type="checkbox"], [type="radio"]), select),
@@ -579,16 +916,27 @@
     :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
   }
 
+  /* Reduced motion or the workspace motion switch (src/motion.ts): everything lands on its final frame.
+     !important so per-control transition shorthands cannot outrank it by specificity. */
   @media (prefers-reduced-motion: reduce) {
-    :where(.app-workspace) :is(.button, .reception-action-btn, .text-button, .icon-button, input, select, textarea, .selection-layer),
-    :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"])::before,
-    :where(.app-workspace) select::picker(select),
-    :where(.app-workspace) select::picker-icon,
-    :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > *,
-    :where(.app-workspace) .result-toggle-option span {
-      transition: none;
+    :where(.app-workspace) *,
+    :where(.app-workspace) *::before,
+    :where(.app-workspace) *::after,
+    :where(.app-workspace) dialog::backdrop,
+    :where(.app-workspace) select::picker(select) {
+      transition-duration: 0s !important;
+      animation: none !important;
     }
 
     :where(.app-workspace) :is(.button, .reception-action-btn, .text-button, .icon-button):is(:hover, :active) { transform: none; }
+  }
+
+  :where(.workspace-motion-paused) :where(.app-workspace) *,
+  :where(.workspace-motion-paused) :where(.app-workspace) *::before,
+  :where(.workspace-motion-paused) :where(.app-workspace) *::after,
+  :where(.workspace-motion-paused) :where(.app-workspace) dialog::backdrop,
+  :where(.workspace-motion-paused) :where(.app-workspace) select::picker(select) {
+    transition-duration: 0s !important;
+    animation: none !important;
   }
 }

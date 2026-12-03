@@ -12,7 +12,7 @@ try {
   await page.route('**/*', route => route.abort());
   await page.setContent(`<html data-theme="light"><head><meta name="theme-color" content="#f4f7f8"></head><body>
     <div class="app app-workspace"><div class="main-wrapper"><div class="workspace-content"><main class="route-stage" tabindex="-1">
-      <div class="panel padded"><a href="#first">First stop</a><button class="button primary">Log sample</button></div>
+      <div class="panel padded"><a href="#first">First stop</a><button class="button primary">Log sample</button><span class="badge red">Fail</span></div>
     </main></div></div></div></body></html>`);
   await page.addScriptTag({content: themeInit});
   for (const css of styles) await page.addStyleTag({content: css});
@@ -28,6 +28,7 @@ try {
       meta: document.querySelector('meta[name="theme-color"]').content,
       font: getComputedStyle(document.body).fontFamily,
       primary: getComputedStyle(document.querySelector('.button.primary')).backgroundColor,
+      critical: getComputedStyle(document.querySelector('.badge.red')).color,
       contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05),
     };
   });
@@ -39,6 +40,7 @@ try {
   assert.equal(state.workspace, 'rgb(12, 14, 9)', 'legacy .app-workspace tokens must be overridden');
   assert.match(state.font, /^"?Geist/, 'body font is Geist');
   assert.equal(state.primary, 'rgb(255, 32, 112)', '.button.primary is neon');
+  assert.equal(state.critical, 'rgb(255, 107, 90)', '.badge.red is critical vermilion, never neon');
   assert.ok(state.contrast >= 4.5, `--text-3 on --bg-app contrast ${state.contrast.toFixed(2)} must be >= 4.5`);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
@@ -96,6 +98,19 @@ try {
     }
     console.log('PASS controls 1440px: select keyboard-operable (base-select and appearance:auto), checkbox toggles with Space');
 
+    // Overlays: /reports has no data-free dialog in demo, so the QC Assistant drawer (a workspace-dialog on /reports) stands in.
+    const reports = await browser.newPage({viewport: {width: 1440, height: 900}});
+    await reports.goto(base + '/reports');
+    await reports.getByLabel('Open QC Assistant').click();
+    const drawer = reports.locator('dialog.workspace-dialog[open]');
+    await drawer.waitFor();
+    assert.ok(await drawer.isVisible(), 'dialog is visible');
+    assert.match(await drawer.evaluate(el => getComputedStyle(el).backdropFilter), /blur/, 'dialog is glass');
+    await reports.keyboard.press('Escape');
+    await reports.waitForFunction(() => !document.querySelector('dialog.workspace-dialog[open]'));
+    await reports.close();
+    console.log('PASS overlays 1440px: /reports dialog opens as glass and Escape closes it');
+
     const phone = await browser.newPage({viewport: {width: 390, height: 844}});
     await phone.goto(base + '/');
     const dock = phone.locator('.shell-dock');
@@ -111,8 +126,21 @@ try {
     await phone.waitForFunction(() => !document.querySelector('dialog.more-sheet')?.open);
     assert.equal(await more.evaluate(el => el === document.activeElement), true, 'focus returns to More');
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= 390), 'no horizontal page scroll at 390');
+    // Toast after a demo action (note save; the write is answered locally because the demo API only accepts its own origin).
+    await phone.route('**/api/worksheet/*/note', route => route.fulfill({json: {}}));
+    await phone.goto(base + '/worksheet');
+    await phone.getByRole('button', {name: /Add workspace note/}).first().click();
+    const note = phone.locator('main textarea').first();
+    await note.fill('Plate re-read at 48 h');
+    await note.press('Control+Enter');
+    const toast = phone.locator('.toast');
+    await toast.waitFor();
+    const [toastBox, dockBox] = [await toast.boundingBox(), await phone.locator('.shell-dock').boundingBox()];
+    assert.ok(toastBox.y + toastBox.height <= dockBox.y, `toast (bottom ${toastBox.y + toastBox.height}) clears the dock (top ${dockBox.y})`);
+    assert.match(await toast.evaluate(el => getComputedStyle(el).backdropFilter), /blur/, 'toast is glass');
     await phone.close();
-    console.log('PASS app shell 390px: 5-control dock, More sheet opens, Escape closes and returns focus, no horizontal scroll');
+
+    console.log('PASS app shell 390px: 5-control dock, More sheet opens, Escape closes and returns focus, no horizontal scroll, toast clears the dock');
   }
 } finally {
   await browser.close();
