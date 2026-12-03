@@ -50,10 +50,15 @@
     width: 40px;
     height: 40px;
     border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+    /* Crisp sphere: hard-edged sun highlight, defined neon body, tight rim; no wide glow (read as blur). */
     background:
-      radial-gradient(circle at 32% 28%, var(--sun) 0 9%, transparent 26%),
-      radial-gradient(circle at 60% 62%, var(--accent) 0 38%, #8a0f3f 72%, #2a0614 100%);
-    box-shadow: 0 0 0 1px rgba(255, 32, 112, .35), 0 8px 24px rgba(255, 32, 112, .28);
+      radial-gradient(circle at 33% 30%, var(--sun) 0 12%, rgba(252, 255, 26, .35) 13%, transparent 19%),
+      radial-gradient(circle at 40% 36%, #ff5a96 0 22%, var(--accent) 46%, #c0104f 74%, #5c0826 100%);
+    box-shadow:
+      inset -4px -5px 8px rgba(12, 14, 9, .45),
+      inset 2px 2px 3px rgba(255, 255, 255, .18),
+      0 0 0 1px rgba(255, 32, 112, .6),
+      0 2px 8px rgba(255, 32, 112, .35);
     animation: rail-blob-morph 12s ease-in-out infinite;
   }
 
