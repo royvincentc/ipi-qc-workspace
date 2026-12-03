@@ -34,7 +34,7 @@ export function SampleDetail(){
   };
   return <>
     <Link className="back" to="/samples">← Sample lookup</Link>
-    <PageTitle title={s.name||'Incomplete sample'} eyebrow={s.ml} description={`${categories[s.category]||s.category||'Sample type not recorded'} · Batch ${s.batch||'not recorded'}`} action={canEdit?<Link to={`/reports?sample=${s.id}`} className="button primary"><FileText size={18}/> Prepare report</Link>:null}/>
+    <PageTitle glyph="samples" title={s.name||'Incomplete sample'} eyebrow={s.ml} description={`${categories[s.category]||s.category||'Sample type not recorded'} · Batch ${s.batch||'not recorded'}`} action={canEdit?<Link to={`/reports?sample=${s.id}`} className="button primary"><FileText size={18}/> Prepare report</Link>:null}/>
     <div className="two-col">
       <section className="panel padded">
         <h2>Sample record</h2>

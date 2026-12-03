@@ -5,6 +5,7 @@ import {api} from './api';
 import {useConfiguration} from './configuration';
 import {ErrorBox, Loading, useCanEdit} from './ui';
 import {useWorkspaceMotion} from './motion';
+import {MotionGlyph} from './components/MotionGlyph';
 import {ReceptionChart, RECEPTION_CATEGORIES, receptionCategoryColor} from './ReceptionChart';
 import {LabIconPlus, LabIconDossier, LabIconArchive, LabIconArrow, LabSpecimenBadge} from './components/LabIcons';
 import type {ReceptionOverview} from '../shared/reception';
@@ -118,8 +119,9 @@ export function ReceptionDashboard() {
 
   return (
     <div className={`reception-home ${animate ? 'reception-motion' : 'motion-off'} ${visible ? '' : 'motion-paused'}`}>
-      <header className="reception-heading">
-        <div className="reception-heading-content">
+      <header className="reception-heading page-heading">
+        <div className="page-title-mark" aria-hidden="true"><MotionGlyph route="overview"/></div>
+        <div className="reception-heading-content page-heading-copy">
           <h1>Laboratory overview</h1>
           <div className="reception-meta-strip">
             <span className="reception-shift-badge">Sample reception</span>

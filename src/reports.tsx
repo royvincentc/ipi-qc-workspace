@@ -61,7 +61,7 @@ export function Reports(){
  const maxPage=Math.max(0,Math.ceil(saved.length/8)-1),currentPage=Math.min(page,maxPage);
  if(!drafts)return loadError?<ErrorBox message={loadError}/>:<Loading/>;
  return <div className="reports-workbench reports-setup">
-  <PageTitle title="Reports and Results" description="Choose a sample, enter its measurements, and prepare the report for review."/>
+  <PageTitle glyph="reports" title="Reports and Results" description="Choose a sample, enter its measurements, and prepare the report for review."/>
   <div className="reports-layout">
    <section className="panel padded report-setup-panel" id="results-details">
     <div className="section-heading"><h2>Prepare a report</h2><FileText size={21} aria-hidden="true"/></div>
@@ -89,7 +89,7 @@ export function Reports(){
     <div className="section-heading"><h2 id="saved-reports-title">Saved reports</h2><Badge>{groups.size}</Badge></div><p>Resume a draft or its paired method reports.</p>
     {drafts.length?<SearchInput value={draftQuery} onChange={q=>{setDraftQuery(q);setPage(0);}} placeholder="Find saved report by sample or ML…"/>:null}
     <div className="saved-reports-list">{saved.slice(currentPage*8,currentPage*8+8).map(items=><div className="draft-link" key={items[0].sessionId||items[0].id}><Link className="draft-identity" to={`/reports/${items[0].id}`}><strong>{items[0].sample.name}</strong><span className="mono">{items[0].sample.ml}</span><small>{new Date(items[0].updatedAt).toLocaleString()}</small></Link><div className="draft-method-links">{items.map(d=><div key={d.id}><Link className="draft-method-open" to={`/reports/${d.id}`}>{d.outputName||'Result draft'}<span>r{d.revision}</span><ArrowRight size={14}/></Link>{user.role==='administrator'?<button className="icon-button" disabled={busy} aria-label={`Delete ${d.outputName||'draft'} for ${d.sample.name}`} onClick={async()=>{if(!confirm('Delete this draft?'))return;setBusy(true);setError('');try{await api(`/drafts/${d.id}`,'DELETE');notify('Draft deleted');reload();}catch(e:any){setError(e.message);}finally{setBusy(false);}}}><Trash2 size={15}/></button>:null}</div>)}</div></div>)}</div>
-    {!saved.length?<Empty title={drafts.length?'No matching drafts':'No saved reports yet'}>{drafts.length?'Try the sample name or ML number.':'Create a report from a logged sample to start.'}</Empty>:null}
+    {!saved.length?<Empty glyph="reports" title={drafts.length?'No matching drafts':'No saved reports yet'}>{drafts.length?'Try the sample name or ML number.':'Create a report from a logged sample to start.'}</Empty>:null}
     {saved.length>8?<nav className="report-pagination" aria-label="Saved report pages"><button className="button secondary" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>Previous</button><span>{currentPage+1} of {maxPage+1}</span><button className="button secondary" disabled={currentPage>=maxPage} onClick={()=>setPage(currentPage+1)}>Next</button></nav>:null}
    </aside>
   </div>
@@ -215,7 +215,7 @@ function Editor({initial}:{initial:Draft[]}){
  useEffect(()=>{if(files.length&&!document.activeElement?.closest('.culture-game')){const heading=document.getElementById('document-preview-title');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'nearest'});}},[files]);
  return <div className="reports-workbench reports-editor reports-streamlined">
   <Link className="back" to="/reports">← Reports and Results</Link>
-  <PageTitle title="Results and report" description="Enter measurements, complete shared details, and download from this page." action={<button className="button secondary" disabled={busy} onClick={async()=>{try{setHistoryDraft(draft.id);setHistory(await api(`/drafts/${draft.id}/history`));}catch(e:any){setError(e.message);}}}><History size={16}/>Revision history</button>}/>
+  <PageTitle glyph="reports" title="Results and report" description="Enter measurements, complete shared details, and download from this page." action={<button className="button secondary" disabled={busy} onClick={async()=>{try{setHistoryDraft(draft.id);setHistory(await api(`/drafts/${draft.id}/history`));}catch(e:any){setError(e.message);}}}><History size={16}/>Revision history</button>}/>
   <div className="sample-confirm"><div><Badge>{categories[draft.sample.category]||draft.sample.category}</Badge><strong>{draft.sample.name}</strong><span className="mono">{draft.sample.ml}</span><span>Batch <b>{draft.sample.batch}</b></span></div><Link to={`/samples/${draft.sampleId}`}>Source record <ExternalLink size={15}/></Link></div>
   <nav className="result-workspace-nav" id="results-details" aria-label="Jump to report section">{drafts.map(d=><a key={d.id} href={`#method-${d.id}`}>{methodName(d)}<span>{d.results.filter(r=>r.state==='entered').length}/{d.results.length}</span></a>)}<a href="#report-details">Report details</a></nav>
   <div id="report-action-error" tabIndex={-1}><ErrorBox message={error||reportDetailsError}/></div>

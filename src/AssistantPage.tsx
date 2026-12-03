@@ -82,7 +82,7 @@ export function AssistantPage() {
     if (id === conversationId) newConversation();
   };
 
-  return <><PageTitle title="Smart Assistant" description="Search authorized QC records and audit history."/><div className="assistant-shell">
+  return <><PageTitle glyph="assistant" title="Smart Assistant" description="Search authorized QC records and audit history."/><div className="assistant-shell">
     <aside className="assistant-history" aria-label="Conversation history">
       <div className="assistant-history-heading"><div><span className="eyebrow"><MessageSquare size={12}/> Workspace memory</span><h2>Conversations</h2></div><button className="icon-button" onClick={newConversation} aria-label="Start a new conversation" title="Start a new conversation"><Plus size={17}/></button></div>
       <button className="assistant-new-chat" onClick={newConversation}><Plus size={15}/> New conversation</button>

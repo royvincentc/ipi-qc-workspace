@@ -180,7 +180,7 @@ export default function Worksheet(){
   };
 
   return <div className="worksheet-page">
-    <PageTitle title="Worksheet" description="A database-backed sample register with source traceability and editable workspace notes." action={<button className="button secondary worksheet-refresh" onClick={reload} aria-label="Refresh worksheet records"><RefreshCw size={16}/> Refresh table</button>}/>
+    <PageTitle glyph="worksheet" title="Worksheet" description="A database-backed sample register with source traceability and editable workspace notes." action={<button className="button secondary worksheet-refresh" onClick={reload} aria-label="Refresh worksheet records"><RefreshCw size={16}/> Refresh table</button>}/>
     <section className="panel worksheet-panel" aria-label="Sample worksheet">
       <nav className="worksheet-types" aria-label="Filter by sample type">
         <button type="button" className="worksheet-type-tab" aria-pressed={!params.get('category')} onClick={()=>setFilter('category','')}>All records</button>
@@ -231,7 +231,7 @@ export default function Worksheet(){
       <ErrorBox message={error}/>
       {!data&&!error?<Loading/>:null}
       {error?<div className="worksheet-retry"><button className="button secondary small" onClick={reload}>Retry table load</button></div>:null}
-      {data&&!data.items.length?<Empty title={hasFilters?'No records match this view':'No records stored yet'}>{hasFilters?'Clear a filter or search term to widen the worksheet.':'Records appear here after a source sync has saved them to the workspace database.'}</Empty>:null}
+      {data&&!data.items.length?<Empty glyph="worksheet" title={hasFilters?'No records match this view':'No records stored yet'}>{hasFilters?'Clear a filter or search term to widen the worksheet.':'Records appear here after a source sync has saved them to the workspace database.'}</Empty>:null}
 
       {data&&data.items.length? <>
         <div className="table-scroll worksheet-table-scroll" aria-label="Scrollable sample table">

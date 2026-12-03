@@ -188,7 +188,7 @@ function Workspace({data}:{data:any}){
                   <Route path="/shared" element={<SharedToolsRoute/>}/>
                   <Route path="/shared/:id" element={<SharedEditorRoute/>}/>
                   <Route path="/assistant" element={<AssistantRoute/>}/>
-                  <Route path="/settings" element={data.user.role==='administrator'?<Suspense fallback={<Loading/>}><AdminCenter/></Suspense>:<><PageTitle title="Settings" description="Administrator access is required to manage this workspace."/><ErrorBox message="Administrator access required"/></>}/>
+                  <Route path="/settings" element={data.user.role==='administrator'?<Suspense fallback={<Loading/>}><AdminCenter/></Suspense>:<><PageTitle glyph="settings" title="Settings" description="Administrator access is required to manage this workspace."/><ErrorBox message="Administrator access required"/></>}/>
                   <Route path="*" element={<><PageTitle title="Page not found" description="This address does not match a workspace page." action={<Link className="button secondary" to="/">Return to dashboard</Link>}/><ErrorBox message="Page not found"/></>}/>
                 </Routes></Suspense>
               </main>
