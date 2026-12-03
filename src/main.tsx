@@ -5,7 +5,11 @@ import App from './App';
 import './tailwind.css';
 import './styles/index.css';
 const router=createBrowserRouter([{path:'*',element:<App/>,errorElement:<div className="login"><h1>We couldn’t open this page</h1><p>Your saved records are safe. Reload the workspace to continue.</p><button className="button primary" onClick={()=>location.reload()}>Reload workspace</button></div>}]);
-createRoot(document.getElementById('root')!).render(<React.StrictMode><RouterProvider router={router}/></React.StrictMode>);
+const root=createRoot(document.getElementById('root')!);
+// DEV-only scene stage for recording and checking BlobField; the branch is dropped from production builds.
+const scene=import.meta.env.DEV&&new URLSearchParams(location.search).get('scene');
+if(scene)void import('./scene/SceneHarness').then(({SceneHarness})=>root.render(<SceneHarness scene={scene}/>));
+else root.render(<React.StrictMode><RouterProvider router={router}/></React.StrictMode>);
 
 
 // Production builds can reopen previously visited shared boards without a network.

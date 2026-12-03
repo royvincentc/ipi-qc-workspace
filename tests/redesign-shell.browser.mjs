@@ -142,6 +142,67 @@ try {
 
     console.log('PASS app shell 390px: 5-control dock, More sheet opens, Escape closes and returns focus, no horizontal scroll, toast clears the dock');
   }
+
+  // BlobField: the DEV-only scene routes render it alone (?scene=preview live, ?scene=record deterministic).
+  if (base) {
+    const scene = (variant = 'login', mode = 'preview') => `${base}/?scene=${mode}&variant=${variant}`;
+    const modeOf = async (options, init) => {
+      const context = await browser.newContext(options);
+      if (init) await context.addInitScript(init);
+      const page = await context.newPage();
+      const errors = [];
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(scene());
+      await page.waitForFunction(() => document.querySelector('.blob-field')?.dataset.mode !== 'webgl' || document.querySelector('.blob-field').blobFrames > 0);
+      await page.waitForTimeout(300);
+      const mode = await page.locator('.blob-field').getAttribute('data-mode');
+      return {context, page, mode, errors};
+    };
+
+    const live = await modeOf({viewport: {width: 1440, height: 900}});
+    assert.equal(live.mode, 'webgl', 'shader at 1440');
+    const frames = () => live.page.locator('.blob-field').evaluate(el => el.blobFrames);
+    const f0 = await frames();
+    await live.page.waitForTimeout(5000);
+    const fps = (await frames() - f0) / 5;
+    assert.ok(fps >= 50, `blob field renders >= 50fps at 1440 (got ${fps.toFixed(1)})`);
+    await live.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await live.page.waitForTimeout(400);
+    const offscreen = await frames();
+    await live.page.waitForTimeout(600);
+    assert.ok(await frames() - offscreen <= 1, 'rAF loop stops while the field is off-screen');
+    await live.page.evaluate(() => document.querySelector('.blob-field canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    await live.page.waitForFunction(() => document.querySelector('.blob-field').dataset.mode === 'video');
+    assert.deepEqual(live.errors, [], 'no console errors in webgl mode or after losing the context');
+    await live.context.close();
+
+    const noGl = await modeOf({viewport: {width: 1440, height: 900}}, () => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return /webgl/.test(type) ? null : getContext.call(this, type, ...rest); };
+    });
+    assert.equal(noGl.mode, 'video', 'no WebGL2 falls back to video');
+    assert.deepEqual(noGl.errors, [], 'no console errors on the WebGL fallback');
+    await noGl.context.close();
+
+    const reduced = await modeOf({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'});
+    assert.equal(reduced.mode, 'poster', 'reduced motion shows the poster');
+    await reduced.context.close();
+
+    const phone = await modeOf({viewport: {width: 390, height: 844}});
+    assert.equal(phone.mode, 'video', 'phone width uses the video loop');
+    assert.deepEqual(phone.errors, [], 'no console errors in video mode');
+    await phone.context.close();
+
+    const record = await browser.newPage({viewport: {width: 1280, height: 720}});
+    await record.goto(scene('login', 'record'));
+    await record.waitForFunction(() => window.__blobScene);
+    const [start, end, mid] = await record.evaluate(() => [0, 12, 6].map(t => { window.__blobScene.render(t); return window.__blobScene.canvas.toDataURL(); }));
+    assert.equal(end, start, 'loop seam: t=12 renders exactly t=0');
+    assert.notEqual(mid, start, 'the scene moves within the loop');
+    await record.close();
+    console.log(`PASS blob field: webgl at 1440 (${fps.toFixed(1)} fps, pauses off-screen), video without WebGL2 and at 390, poster under reduced motion, seamless 12s loop`);
+  }
 } finally {
   await browser.close();
 }
