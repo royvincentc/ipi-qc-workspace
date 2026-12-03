@@ -63,7 +63,7 @@ export default function OosMaker(){
      <Field label="Specification">{input('specification')}</Field>
      <Field label="Date observed">{input('dateObserved',{type:'date'})}</Field>
      <Field label="Retest date" hint={form.dateRetest&&form.dateRetest<form.dateObserved?'Must be on or after the date observed.':undefined}>{input('dateRetest',{type:'date',min:form.dateObserved})}</Field>
-     <Field label="MLIR initiated by">{input('analyst')}</Field>
+     <Field label="Analyst">{input('analyst')}</Field>
      <Field label="Initials" hint="Shown in brackets in the file names.">{input('analystAbbrev',{maxLength:10})}</Field>
      <fieldset className="field oos-products" disabled={!canEdit||busy}>
       <legend>Included products</legend>
