@@ -9,17 +9,19 @@ import {isConstrainedDevice} from './motion';
 
 use([BarChart, GridComponent, CanvasRenderer]);
 
+// Categorical palette on obsidian: neon and sun carry two types; the rest are muted hues that stay apart from
+// each other and from the critical status vermilion (#FF6B5A).
 export const RECEPTION_CATEGORIES = [
   {id: 'SFG', label: 'SFG', color: '#FF2070'},
-  {id: 'FG', label: 'FG', color: '#2B3024'},
-  {id: 'ST', label: 'STAB', color: '#D4B200'},
-  {id: 'MIS', label: 'MISC', color: '#6E7565'},
-  {id: 'WS', label: 'WATER', color: '#2563EB'},
-  {id: 'RM', label: 'RM', color: '#B81B58'},
-  {id: 'EM', label: 'EM', color: '#65A30D'},
+  {id: 'FG', label: 'FG', color: '#B49BD8'},
+  {id: 'ST', label: 'STAB', color: '#FCFF1A'},
+  {id: 'MIS', label: 'MISC', color: '#A3A897'},
+  {id: 'WS', label: 'WATER', color: '#8DB8E0'},
+  {id: 'RM', label: 'RM', color: '#E3C48D'},
+  {id: 'EM', label: 'EM', color: '#6FD3B0'},
 ];
 export const receptionCategoryColor = (id: string) =>
-  RECEPTION_CATEGORIES.find(item => item.id === id)?.color || '#6E7565';
+  RECEPTION_CATEGORIES.find(item => item.id === id)?.color || '#7D8270';
 const labelDate = (date: string, month = false) => new Intl.DateTimeFormat('en-GB', {
   day: '2-digit', ...(month ? {month: 'short'} : {}), timeZone: 'UTC',
 }).format(new Date(`${date}T12:00:00Z`));
@@ -90,8 +92,9 @@ export function ReceptionChart({days, month, today, selectedDate, category, them
     if (!instance || !size.width || !size.height) return;
     const reveal = animate && (revealState.current.month !== month || !revealState.current.animate);
     revealState.current = {month, animate};
-    const foreground = theme === 'dark' ? '#b8bca9' : '#4a4e44';
-    const axisLine = theme === 'dark' ? 'rgba(246,247,242,.18)' : 'rgba(12,14,9,.14)';
+    // Dark only (Nocturne): text-3 axis labels on the shared hairline.
+    const foreground = '#8e9381';
+    const axisLine = 'rgba(246,247,242,.13)';
     const series: BarSeriesOption[] = [];
     categories.forEach((item, position) => {
       series.push({
@@ -118,6 +121,7 @@ export function ReceptionChart({days, month, today, selectedDate, category, them
       });
     });
     const option: ComposeOption<BarSeriesOption | GridComponentOption> = {
+      backgroundColor: 'transparent', textStyle: {fontFamily: "'Geist Variable', 'Segoe UI', sans-serif"},
       animation: animate, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
       grid: {left: 7, right: 7, top: 22, bottom: 38},
       xAxis: {
@@ -133,10 +137,11 @@ export function ReceptionChart({days, month, today, selectedDate, category, them
             const text = labelDate(date, index === 0 || isLast || index === boundary);
             return date === today ? `${text}\n{today|Today}` : text;
           },
-          rich: {today: {fontSize: 11, fontWeight: 700, color: theme === 'dark' ? '#fcff1a' : '#ff2070', lineHeight: 17}},
+          rich: {today: {fontSize: 11, fontWeight: 700, color: '#fcff1a', lineHeight: 17}},
         },
       },
-      yAxis: {type: 'value', min: 0, max: maxValue, show: false},
+      yAxis: {type: 'value', min: 0, max: maxValue, show: true, axisLabel: {show: false}, axisLine: {show: false}, axisTick: {show: false},
+        splitNumber: 4, splitLine: {lineStyle: {color: 'rgba(246,247,242,.13)', type: [2, 4]}}},
       series,
     };
     // Re-enabling preview must replay the entrance, even with the same month and data.
@@ -162,7 +167,8 @@ export function ReceptionChart({days, month, today, selectedDate, category, them
       <div className="reception-chart-plot" onPointerLeave={() => setHovered(null)}>
         <div ref={mount} className="reception-chart-canvas" aria-hidden="true"/>
         <div className="reception-month-labels" aria-hidden="true">
-          {boundary > 0 ? <span>{monthName(days[0].date)}</span> : null}
+          {/* A sliver of the previous month (under 4 days) has no room for its name. */}
+          {boundary > 3 ? <span>{monthName(days[0].date)}</span> : null}
           <span className="is-current" style={{left: boundary > 0 ? `calc(${boundary / days.length * 100}% + 14px)` : 0}}>{monthName(`${month}-01`)}</span>
         </div>
         {boundary > 0 ? <div className="reception-month-divider" aria-hidden="true" style={{left: `calc(7px + (100% - 14px) * ${boundary / days.length})`}}/> : null}

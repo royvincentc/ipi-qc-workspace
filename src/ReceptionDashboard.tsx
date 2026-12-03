@@ -1,13 +1,14 @@
 import {Fragment, useEffect, useMemo, useState, type CSSProperties} from 'react';
 import {Link} from 'react-router-dom';
-import {ArrowRight, CalendarDays, ChevronLeft, ChevronRight, FileText, FlaskConical, Plus, RefreshCw, Search, SlidersHorizontal, X} from './components/LabIcons';
+import {ArrowRight, CalendarDays, ChevronLeft, ChevronRight, FlaskConical, Plus, RefreshCw, Search, SlidersHorizontal, X} from './components/LabIcons';
 import {api} from './api';
 import {useConfiguration} from './configuration';
 import {ErrorBox, Loading, useCanEdit} from './ui';
 import {useWorkspaceMotion} from './motion';
 import {MotionGlyph} from './components/MotionGlyph';
 import {ReceptionChart, RECEPTION_CATEGORIES, receptionCategoryColor} from './ReceptionChart';
-import {LabIconPlus, LabIconDossier, LabIconArchive, LabIconArrow, LabSpecimenBadge} from './components/LabIcons';
+import {LabIconDossier, LabIconArchive, LabIconArrow, LabSpecimenBadge} from './components/LabIcons';
+import {BlobField} from './scene/BlobField';
 import type {ReceptionOverview} from '../shared/reception';
 
 const dateLabel = (date: string, options: Intl.DateTimeFormatOptions = {day: '2-digit', month: 'short'}) =>
@@ -37,11 +38,10 @@ export function ReceptionDashboard() {
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [version, setVersion] = useState(0);
-  const [motionReplay, setMotionReplay] = useState(0);
   const [data, setData] = useState<ReceptionOverview>();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
-  const {enabled:motion,setMotion,reduced:reducedMotion,visible,animate}=useWorkspaceMotion();
+  const {visible, animate} = useWorkspaceMotion();
 
   useEffect(() => {
     const timer = window.setTimeout(() => { setSearch(query.trim()); setPage(1); }, 250);
@@ -116,40 +116,60 @@ export function ReceptionDashboard() {
   const todayCount = overview?.days.find(day => day.date === today)?.total;
   const activeCategories = categoryOptions.filter(item => (overview?.totals[item.id] || 0) > 0);
   const recordedDays = overview?.days.filter(day => day.date.startsWith(month) && day.total > 0).length;
+  const currentMonth = month === today.slice(0, 7);
+  // Values swap in with a fade (keyed remount), never counting through interim numbers.
+  const figure = (value: number | undefined) => overview && value !== undefined
+    ? <strong className="dash-kpi-value" key={`${month}:${value}`}>{value.toLocaleString()}</strong>
+    : <strong className="dash-kpi-value is-pending">{'—'}</strong>;
 
   return (
     <div className={`reception-home ${animate ? 'reception-motion' : 'motion-off'} ${visible ? '' : 'motion-paused'}`}>
-      <header className="reception-heading page-heading">
-        <div className="page-title-mark" aria-hidden="true"><MotionGlyph route="overview"/></div>
-        <div className="reception-heading-content page-heading-copy">
-          <h1>Laboratory overview</h1>
-          <div className="reception-meta-strip">
-            <span className="reception-shift-badge">Sample reception</span>
-            <span className="reception-meta-item"><time dateTime={today}>{dateLabel(today, {weekday: 'long', day: 'numeric', month: 'long'})}</time></span>
-            <span className="reception-meta-item">Timezone: {config.value.general.timezone}</span>
+      <section className="dash-hero" aria-labelledby="dash-title">
+        <BlobField variant="hero" className="dash-hero-art"/>
+        <header className="reception-heading page-heading dash-heading">
+          <div className="page-title-mark" aria-hidden="true"><MotionGlyph route="overview"/></div>
+          <div className="reception-heading-content page-heading-copy">
+            <h1 id="dash-title">Laboratory overview</h1>
+            <div className="reception-meta-strip">
+              <span className="reception-meta-item"><time dateTime={today}>{dateLabel(today, {weekday: 'long', day: 'numeric', month: 'long'})}</time></span>
+              <span className="reception-meta-item">{config.value.general.timezone}</span>
+            </div>
           </div>
-        </div>
-        <nav className="reception-actions" aria-label="Workspace shortcuts">
-          {canEdit ? <Link to="/new" className="reception-action-btn reception-action-primary" aria-label="Log a sample" title="Log a sample"><LabIconPlus size={18}/><span>Log sample</span></Link> : null}
-          <Link to="/reports" className="reception-action-btn" aria-label="Open results and reports" title="Results and reports"><LabIconDossier size={18}/><span>Reports</span></Link>
-          <Link to="/library" className="reception-action-btn" aria-label="Open file library" title="File library"><LabIconArchive size={18}/><span>Library</span></Link>
-        </nav>
-      </header>
-
-      <section className="operations-summary" aria-label="Receipt summary">
-        <article className="operations-stat operations-stat-dark"><span>Monthly receipts <FlaskConical size={17}/></span><strong>{overview ? overview.total.toLocaleString() : '\u2014'}</strong><small>{monthLabel(month)} · all sample types</small></article>
-        <article className="operations-stat operations-stat-neon"><span>{month === today.slice(0, 7) ? 'Received today' : 'Days with receipts'} <CalendarDays size={17}/></span><strong>{overview ? (month === today.slice(0, 7) ? todayCount || 0 : recordedDays || 0).toLocaleString() : '\u2014'}</strong><small>{month === today.slice(0, 7) ? dateLabel(today, {day: 'numeric', month: 'long'}) : monthLabel(month)}</small></article>
-        <article className="operations-stat operations-stat-sun"><span>Busiest recorded day <ArrowRight size={17}/></span><strong>{overview ? (peak?.total || 0).toLocaleString() : '\u2014'}</strong><small>{error ? 'Receipts unavailable' : !overview ? 'Loading receipts\u2026' : peak?.total ? `${dateLabel(peak.date)} · samples received` : 'No dated receipts this month'}</small></article>
-        <article className="operations-stat operations-stat-action"><span>Continue your work <FileText size={17}/></span><Link to="/reports">Results &amp; reports <ArrowRight size={22}/></Link><small>Open drafts and prepare documents</small></article>
+          <nav className="reception-actions dash-actions" aria-label="Workspace shortcuts">
+            <Link to="/reports" className="reception-action-btn" aria-label="Open results and reports" title="Results and reports"><LabIconDossier size={18}/><span>Reports</span></Link>
+            <Link to="/library" className="reception-action-btn" aria-label="Open file library" title="File library"><LabIconArchive size={18}/><span>Library</span></Link>
+          </nav>
+        </header>
+        <dl className="dash-kpis" aria-label="Receipt summary">
+          <div className="dash-kpi is-neon">
+            <dt>Monthly receipts</dt>
+            <dd>{figure(overview?.total)}</dd>
+            <dd className="dash-kpi-note">{monthLabel(month)} · all types</dd>
+          </div>
+          <div className="dash-kpi is-sun">
+            <dt>{currentMonth ? 'Received today' : 'Days with receipts'}</dt>
+            <dd>{figure(currentMonth ? todayCount || 0 : recordedDays || 0)}</dd>
+            <dd className="dash-kpi-note">{currentMonth ? dateLabel(today, {day: 'numeric', month: 'long'}) : monthLabel(month)}</dd>
+          </div>
+          <div className="dash-kpi">
+            <dt>Busiest day</dt>
+            <dd>{figure(peak?.total || 0)}</dd>
+            <dd className="dash-kpi-note">{error ? 'Receipts unavailable' : !overview ? 'Loading receipts…' : peak?.total ? `${dateLabel(peak.date)} · samples received` : 'No dated receipts this month'}</dd>
+          </div>
+          <div className="dash-kpi is-action">
+            <dt>Continue your work</dt>
+            <dd><Link className="dash-kpi-link" to="/reports">Reports <ArrowRight size={22} aria-hidden="true"/></Link></dd>
+            <dd className="dash-kpi-note">Drafts and documents</dd>
+          </div>
+        </dl>
       </section>
 
-      <div className="operations-overview">
+      <div className="operations-overview dash-insights">
       <section className="reception-chart-panel reception-glass" aria-label="Daily sample receipts">
         <div className="reception-chart-header-row">
-          <div className="reception-total">
-            <h2>A clear view of your laboratory.</h2>
-            <p>Follow incoming samples, explore the logbook, and pick up your next task.</p>
-            <div className="reception-total-number"><strong>{overview ? overview.total.toLocaleString() : '\u2014'}</strong><span>receipts in {monthLabel(month)}</span></div>
+          <div className="dash-panel-title">
+            <h2>Daily receipts</h2>
+            <p>{overview ? `${overview.total.toLocaleString()} received in ${monthLabel(month)}` : error ? 'Receipts unavailable' : 'Loading receipts…'}</p>
           </div>
           <nav className="reception-month" aria-label="Chart month">
             <button type="button" aria-label="Previous month" onClick={() => changeMonth(moveMonth(month, -1))}><ChevronLeft size={16}/></button>
@@ -157,25 +177,6 @@ export function ReceptionDashboard() {
             <button type="button" aria-label="Next month" disabled={month >= today.slice(0, 7)}
               onClick={() => changeMonth(moveMonth(month, 1))}><ChevronRight size={16}/></button>
           </nav>
-        </div>
-        <div className="operations-motion-toolbar">
-          <span>{reducedMotion ? 'System reduced motion is on' : 'Dashboard motion'}</span>
-          <div>
-            <button type="button" disabled={reducedMotion}
-              onClick={() => setMotion(!motion)}>{animate ? 'Pause animations' : 'Play animations'}</button>
-            <button type="button" disabled={!animate} onClick={() => setMotionReplay(value => value + 1)}>
-              <RefreshCw size={14} aria-hidden="true"/> Replay
-            </button>
-          </div>
-        </div>
-        <div className="operations-workflow" key={`flow-${motionReplay}`} role="group" aria-label="Illustrated workflow guide, not live sample status">
-          <svg className="operations-flow-track" viewBox="0 0 600 48" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 24H600" className="operations-flow-line"/>
-            <path d="M0 24H600" className="operations-flow-trace"/>
-          </svg>
-          <Link to={canEdit ? '/new' : '/samples'}><span className="operations-flow-node"><FlaskConical size={21} aria-hidden="true"/></span><strong>Receive</strong><small>Log samples</small></Link>
-          <Link to="/samples"><span className="operations-flow-node"><Search size={21} aria-hidden="true"/></span><strong>Review</strong><small>Browse records</small></Link>
-          <Link to="/reports"><span className="operations-flow-node"><FileText size={21} aria-hidden="true"/></span><strong>Prepare</strong><small>Draft reports</small></Link>
         </div>
         <div className="reception-chart-heading">
           <div className="reception-legend" role="group" aria-label="Filter samples by category">
@@ -185,9 +186,9 @@ export function ReceptionDashboard() {
               <i style={{'--category-color': item.color} as CSSProperties}/><span>{item.label}</span><b>{overview ? (overview.totals[item.id] || 0).toLocaleString() : '\u2014'}</b>
             </button>)}
           </div>
-                  </div>
+        </div>
         {error ? <div className="reception-chart-error"><ErrorBox message={error}/><button type="button" className="button secondary" onClick={() => setVersion(value => value + 1)}><RefreshCw size={16}/>Retry receipts</button></div> :
-          overview ? <ReceptionChart key={`chart-${motionReplay}`} days={overview.days} month={month} today={overview.today} selectedDate={selectedDate}
+          overview ? <ReceptionChart days={overview.days} month={month} today={overview.today} selectedDate={selectedDate}
             category={category} theme={theme} animate={animate && visible} onSelectDate={chooseDate}/> :
             <div className="reception-chart-placeholder"><Loading compact label="Loading daily receipts"/></div>}
         <div className="reception-chart-help">
@@ -199,7 +200,7 @@ export function ReceptionDashboard() {
       <aside className="operations-breakdown" aria-labelledby="sample-mix-heading">
         <div className="operations-panel-heading"><h2 id="sample-mix-heading">Sample mix</h2><span>{monthLabel(month)}</span></div>
         <div className="operations-mix-total"><strong>{overview ? activeCategories.length : '\u2014'}</strong><span>sample types recorded</span></div>
-        <div className="operations-mix-bars" key={`mix-${month}-${motionReplay}`} aria-hidden="true">{activeCategories.map((item, index) => <i key={item.id} style={{background: item.color, flex: overview?.totals[item.id], '--mix-delay': `${index * 65}ms`} as CSSProperties}/>)}</div>
+        <div className="operations-mix-bars" key={`mix-${month}`} aria-hidden="true">{activeCategories.map((item, index) => <i key={item.id} style={{background: item.color, flex: overview?.totals[item.id], '--mix-delay': `${index * 65}ms`} as CSSProperties}/>)}</div>
         <div className="operations-mix-list">{categoryOptions.map(item => <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => {setCategory(current => current === item.id ? '' : item.id); setPage(1);}}>
           <i style={{background: item.color}}/><span>{item.name}</span><strong>{overview ? (overview.totals[item.id] || 0).toLocaleString() : '\u2014'}</strong><ArrowRight size={14}/>
         </button>)}</div>
@@ -208,6 +209,7 @@ export function ReceptionDashboard() {
       </div>
 
       <section id="reception-log" className={`reception-log reception-glass ${selectedDate ? 'has-selected-day' : ''} ${busy ? 'is-updating' : ''}`} aria-labelledby="reception-log-heading">
+        <div className="dash-log-bar">
         <div className="reception-log-heading">
           <div className="reception-log-title">
             <h2 id="reception-log-heading">Sample log</h2>
@@ -240,6 +242,7 @@ export function ReceptionDashboard() {
           <label>Received on<input type="date" value={selectedDate} max={today} onChange={event => { setSelectedDate(event.target.value); setPage(1); }}/></label>
           {hasFilters ? <button type="button" className="reception-clear" onClick={clearFilters}>Clear filters <X size={14}/></button> : null}
         </div> : null}
+        </div>
         <div className="reception-results-meta" aria-live="polite" role="status">
           {busy ? <Loading compact label="Updating sample log…"/> : error ? 'Receipts unavailable. Use Retry receipts above.' :
             `${overview?.tableTotal.toLocaleString() || 0} matching samples${selectedDate ? ` \u00b7 ${dateLabel(selectedDate, {day: 'numeric', month: 'short', year: 'numeric'})}` : ''}`}
