@@ -129,7 +129,7 @@
 .app-workspace .route-stage > :not(.reception-home) :is(input, textarea)::placeholder { color: var(--text-tertiary); opacity: 1; }
 .app-workspace .route-stage > :not(.reception-home) :is(input, select, textarea):disabled { background: var(--bg-elevated); color: var(--text-secondary); }
 .app-workspace .route-stage > :not(.reception-home) :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--accent); flex-shrink: 0; }
-.app-workspace .route-stage > :not(.reception-home) :focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 3px; }
+.app-workspace .route-stage > :not(.reception-home) :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .app-workspace .route-stage > :not(.reception-home) ::selection { background: var(--accent-action); color: var(--accent-ink); }
 .app-workspace .route-stage > :not(.reception-home) .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
 .app-workspace .route-stage > :not(.reception-home) .field { gap: 8px; margin-bottom: 4px; }

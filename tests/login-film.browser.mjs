@@ -3,9 +3,9 @@ import {readFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
+import {loadStyles} from './css-cascade.mjs';
 
-const main=await readFile('src/main.tsx','utf8');
-const styles=await Promise.all([...main.matchAll(/import '\.\/(.*?\.css)'/g)].filter(match=>match[1]!=='tailwind.css').map(match=>readFile('src/'+match[1],'utf8')));
+const styles=await loadStyles({exclude:['tailwind.css']});
 const bundle=await build({
   write:false,bundle:true,format:'iife',jsx:'automatic',loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'composition-preview',setup(build){

@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
 import {chromium} from '@playwright/test';
+import {loadStyles} from './css-cascade.mjs';
 
 // Render the production CSS cascade against the shared dialog and report control contracts.
-const main = await readFile(new URL('../src/main.tsx', import.meta.url), 'utf8');
-const styles = await Promise.all([...main.matchAll(/import '\.\/(.*?\.css)'/g)].map(match =>
-  readFile(new URL('../src/' + match[1], import.meta.url), 'utf8')));
+const styles=await loadStyles();
 const browser = await chromium.launch({channel: 'msedge', headless: true, args: ['--no-proxy-server']});
 try {
   for (const width of [1440, 390]) {

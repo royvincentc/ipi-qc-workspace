@@ -63,7 +63,7 @@
 html, body, #root { background: var(--bg-app); color: var(--ink-primary); }
 ::selection { color: var(--selection-ink); background: var(--accent); }
 * { scrollbar-color: var(--ink-tertiary) transparent; }
-*:focus-visible { outline: 2px solid var(--focus-ring) !important; outline-offset: 2px; }
+*:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* Keep the navigation a stable graphite instrument rail in both themes. */
 .app-shell, .app-main, .app-content, .page-shell { background-color: var(--bg-app); }

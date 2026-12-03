@@ -67,7 +67,7 @@ body { background:var(--bg-app); color:var(--text-primary); font-family:var(--fo
 .app.app-workspace .sidebar nav :is(a,button)>span { display:none; }
 .app.app-workspace .sidebar nav :is(a,button)>svg { width:19px; height:19px; }
 .app.app-workspace .sidebar nav[aria-label="System navigation"] { border-top:1px solid #ffffff26; margin-top:6px; padding-top:6px; }
-.app.app-workspace .demo-banner { margin:0!important; padding:6px 30px!important; background:transparent!important; color:var(--text-secondary)!important; border:0; text-align:right!important; font-size:11px!important; min-height:28px; }
+.app.app-workspace .demo-banner { margin:0!important; padding:6px 30px!important; background:transparent!important; color:var(--text-secondary); border:0; text-align:right!important; font-size:11px!important; min-height:28px; }
 .app.app-workspace .workspace-content { width:100%; display:block; box-sizing:border-box; margin:0 auto; max-width:1720px; padding:16px 30px 60px 100px; }
 .app.app-workspace .route-stage { min-width:0; width:100%; }
 .app.app-workspace :is(button,a,input,select,textarea):focus-visible,.login-screen :is(button,a):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }

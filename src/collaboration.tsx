@@ -37,7 +37,6 @@ import type { ResourceKind, SharedResource } from "../shared/collaboration";
 import { useSharedResource } from "./shared-resource";
 import { listLocal } from './shared-local';
 import Kanban from "./kanban";
-import "./collaboration.css";
 const Drawing = lazy(() => import("./drawing"));
 function BoardGraphic() {
   return (

@@ -2,7 +2,7 @@ import {ConfigurationProvider,useConfiguration} from './configuration';
 import {Dashboard,SampleSearch,Intake} from './workspace';
 import {useState,lazy,Suspense,useEffect,useRef} from 'react';
 import {Link,NavLink,Route,Routes,useLocation} from 'react-router-dom';
-import {Sparkles,FlaskConical,Plus,Search,ArrowRight,ShieldCheck,LogOut,Menu,X,Sun,Moon,ChevronDown,Columns3,RefreshCw} from './components/LabIcons';
+import {Sparkles,FlaskConical,Plus,Search,ArrowRight,ShieldCheck,LogOut,Menu,X,ChevronDown,Columns3,RefreshCw} from './components/LabIcons';
 import {api} from './api';
 import {Session,Notice,useLoad,Loading,ErrorBox,PageTitle} from './ui';
 import { FloatingAssistant } from './FloatingAssistant';
@@ -107,7 +107,7 @@ function CommandPalette({open, onClose}: {open: boolean, onClose: () => void}) {
 }
 
 function Workspace({data}:{data:any}){
-  const {config,theme,setTheme}=useConfiguration();
+  const {config}=useConfiguration();
   const [notice,setNotice]=useState<{text:string;error:boolean}|null>(null);
   const [mobileNav,setMobileNav]=useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -195,7 +195,6 @@ function Workspace({data}:{data:any}){
             <nav className="utility-nav" aria-label="Workspace utilities">
               <button type="button" title={`Find a sample · ${searchShortcut}`} aria-label={`Open global sample search (${searchShortcut})`} onClick={()=>{setMobileNav(false);setCmdOpen(true);}}><Search size={19}/><span>Search</span></button>
               {data.user.role !== 'viewer' ? <Link to="/new" title="Log a sample" onClick={()=>setMobileNav(false)}><Plus size={20}/><span>Log a sample</span></Link> : null}
-              <button type="button" aria-label={`Switch to ${theme==='light'?'dark':'light'} theme`} title="Change theme" onClick={()=>setTheme(theme==='light'?'dark':'light')}>{theme==='light'?<Moon size={19}/>:<Sun size={19}/>}<span>Change theme</span></button>
               <NavLink to="/shared" title="Shared tools" onClick={()=>setMobileNav(false)}><Columns3 size={19}/><span>Shared tools</span></NavLink>
             </nav>
             
@@ -253,10 +252,6 @@ function Workspace({data}:{data:any}){
                     <Search size={18} />
                     <span className="search-hint">Search…</span>
                     <kbd>{searchShortcut}</kbd>
-                  </button>
-                  <div className="island-divider" aria-hidden="true" />
-                  <button type="button" className="island-segment island-theme" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
-                    {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
                   </button>
                   <div className="island-divider" aria-hidden="true" />
                   <div className="island-segment island-account account-menu-anchor" ref={accountMenu}>

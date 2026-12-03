@@ -1,6 +1,5 @@
 import {useRef,useState,type KeyboardEvent} from 'react';
 import {cultureCells,newCultureRun,stepCulture,type Cell,type CultureAction,type Mutation} from '../shared/culture-shift';
-import './culture-shift.css';
 
 const mutations:{id:Mutation;name:string;description:string}[]=[
  {id:'membrane',name:'Thick skin',description:'+2 max vitality. Recover 4 vitality.'},

@@ -1,7 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode,type MouseEvent} from 'react';
 import {Player,type PlayerRef} from '@remotion/player';
 import {AbsoluteFill,Easing,interpolate,useCurrentFrame,useVideoConfig} from 'remotion';
-import './login-refined.css';
 
 const intentKey='ipi.login.handoff';
 const ease={easing:Easing.bezier(.22,1,.36,1),extrapolateLeft:'clamp',extrapolateRight:'clamp'} as const;

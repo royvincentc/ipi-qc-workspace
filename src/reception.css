@@ -60,7 +60,7 @@
 }
 .app-workspace .topbar-right .avatar { width:36px; height:36px; border-radius:6px; font-size:12px; background:var(--reception-inset); border:1px solid var(--border-subtle); }
 .app-workspace .account-trigger { gap:7px; padding:0; }
-.app-workspace .demo-banner { display:block; width:max-content; max-width:calc(100% - 38px); margin:0 24px 0 auto; padding:3px 9px!important; border-radius:6px; background:var(--reception-inset)!important; color:var(--text-tertiary)!important; font-size:10px!important; text-align:right!important; }
+.app-workspace .demo-banner { display:block; width:max-content; max-width:calc(100% - 38px); margin:0 24px 0 auto; padding:3px 9px!important; border-radius:6px; background:var(--reception-inset); color:var(--text-tertiary); font-size:10px!important; text-align:right!important; }
 .app-workspace .sidebar {
   top:21px; left:26px; width:77px; max-height:calc(100dvh - 42px); padding:13px 10px;
   border-radius:12px; background:var(--reception-panel);
@@ -305,7 +305,7 @@
 .reception-table tbody tr:not(.reception-group):hover { background:var(--reception-inset); }
 .reception-open { display:grid; width:28px; height:28px; min-height:28px; place-items:center; border-radius:4px; color:var(--text-secondary); background:transparent; border:1px solid var(--border-subtle); transition:all 140ms ease; }
 .reception-table tbody tr:not(.reception-group):hover .reception-open { color:var(--text-primary); border-color:var(--border); background:var(--reception-control); }
-.reception-open:hover { transform:none; color:var(--accent)!important; border-color:var(--accent)!important; }
+.reception-open:hover { transform:none; color:var(--accent); border-color:var(--accent); }
 .reception-status-badge { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:550; background:var(--reception-inset); border:1px solid var(--border-subtle); color:var(--text-secondary); white-space:nowrap; }
 .reception-status-badge .status-dot { display:inline-block; width:5px; height:5px; border-radius:50%; background:currentColor; box-shadow:none!important; }
 .reception-status-badge.status-released { color:#059669; background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.2); }

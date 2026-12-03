@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
 import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
+import {loadStyles} from './css-cascade.mjs';
 
-const main=await readFile(new URL('../src/main.tsx',import.meta.url),'utf8');
-const styles=await Promise.all([...main.matchAll(/import '\.\/(.*?\.css)'/g)].map(match=>readFile(new URL('../src/'+match[1],import.meta.url),'utf8')));
+const styles=await loadStyles();
 const bundle=await build({write:false,bundle:true,format:'iife',jsx:'automatic',loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"'},stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
  import React,{useState} from 'react';
  import {createRoot} from 'react-dom/client';

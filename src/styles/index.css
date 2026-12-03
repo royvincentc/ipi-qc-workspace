@@ -1,0 +1,8 @@
+/* Cascade order: later layers win. Tailwind's own layers (tw-*) are declared first in tailwind.css. */
+@layer legacy, tokens, base, components, shell, routes;
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/unbounded";
+@import "./legacy.css";
+@import "./tokens.css";
+@import "./base.css";
