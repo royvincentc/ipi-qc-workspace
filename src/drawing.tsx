@@ -128,7 +128,7 @@ export default function Drawing({
   const peers = participants.filter((person) => person.id !== clientId);
   const peerSignature = JSON.stringify(peers);
   const state = resource.state as DrawingState;
-  // Keep the normal light canvas independent of IPI's surrounding theme.
+  // Dark canvas to match IPI; Excalidraw inverts the stored light background for display only.
   const initialScene = useRef({ elements: state.elements, files: state.files, appState: { viewBackgroundColor: '#fcfcf9' } });
   const editorOptions = useMemo<NonNullable<ComponentProps<typeof Excalidraw>['UIOptions']>>(() => ({ canvasActions: { loadScene: false, saveToActiveFile: false, toggleTheme: false, export: false } }), []);
   const editorMenu = useMemo(() => <MainMenu>{canEdit ? <MainMenu.DefaultItems.ClearCanvas /> : null}</MainMenu>, [canEdit]);
@@ -500,7 +500,7 @@ export default function Drawing({
         <Excalidraw
           excalidrawAPI={setEditor}
           initialData={initialScene.current}
-          theme="light"
+          theme="dark"
           name={resource.title}
           viewModeEnabled={!canEdit}
           isCollaborating={peers.length > 0}

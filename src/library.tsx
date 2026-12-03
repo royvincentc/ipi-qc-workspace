@@ -38,7 +38,7 @@ export default function FileLibrary(){
    {!data?<Loading/>:data.items.length?<>
     <div className="library-list-heading"><span>Document</span><span>Record details</span><span className="sr-only">Actions</span></div>
     <div className="library-list">
-     {data.items.map((f:any)=><article className="library-row" key={f.id} aria-label={`Document ${f.name}`}>
+     {data.items.map((f:any)=><article className="library-row" data-kind={f.kind} key={f.id} aria-label={`Document ${f.name}`}>
       <FileText className="library-file-icon" size={20} aria-hidden="true"/>
       <div className="library-document"><strong title={f.name}>{f.name}</strong><small>{kindLabels[f.kind]||'Document'}{f.resultRevision?` · Result revision ${f.resultRevision}`:''}</small>{f.driveSyncError?<small className="library-sync-error">{f.driveSyncError}</small>:null}</div>
       <div className="library-record-state">{f.driveSyncError?<Badge tone="amber">Drive sync needs attention</Badge>:f.externalReviewRequired?<Badge tone="amber">External review required</Badge>:f.driveSyncedAt?<Badge tone="green">Synced to Drive</Badge>:<span className="library-state-quiet">Available</span>}</div>
