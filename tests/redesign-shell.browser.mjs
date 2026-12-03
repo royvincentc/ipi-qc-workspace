@@ -143,6 +143,23 @@ try {
     console.log('PASS app shell 390px: 5-control dock, More sheet opens, Escape closes and returns focus, no horizontal scroll, toast clears the dock');
   }
 
+  // Login: blob art beside the form, a per-visit headline, no horizontal scroll on phones.
+  if (base) {
+    const lines = ['Log the sample.', 'Read the plate.', 'Prepare the report.'];
+    for (const width of [1440, 390]) {
+      const page = await browser.newPage({viewport: {width, height: width > 400 ? 900 : 844}});
+      await page.goto(base + '/login');
+      await page.locator('#login-heading').waitFor();
+      await page.locator('.login-nocturne .blob-field').waitFor();
+      const headline = await page.locator('.login-headline .sr-only').textContent();
+      assert.ok(lines.includes(headline), `login headline "${headline}" is one of the three lines`);
+      assert.equal(await page.locator('.login-headline [aria-hidden="true"]').count(), 1, 'split letters are hidden from assistive tech');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `login has no horizontal scroll at ${width}`);
+      await page.close();
+    }
+    console.log('PASS login: blob field, per-visit headline, no horizontal scroll at 1440 and 390');
+  }
+
   // BlobField: the DEV-only scene routes render it alone (?scene=preview live, ?scene=record deterministic).
   if (base) {
     const scene = (variant = 'login', mode = 'preview') => `${base}/?scene=${mode}&variant=${variant}`;

@@ -34,4 +34,159 @@
     filter: brightness(.7);
     mask-image: linear-gradient(90deg, transparent 15%, #000 62%);
   }
+
+  /* PixelField: a 2D canvas that sizes itself to its box. */
+  .pixel-field { display: block; width: 100%; height: 100%; pointer-events: none; }
+  /* Legacy login-refined sized the old SVG grid edges; the canvas fills its parent instead. */
+  .pixel-field.login-grid-edge { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; transform: none; animation: none; }
+
+  /* Goo loader: three circles orbit and merge through an SVG blur + alpha-threshold filter. */
+  @property --goo-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+  .goo-loader { display: block; flex: none; width: 104px; height: 104px; overflow: visible; }
+  .goo-loader > g { transform-box: view-box; transform-origin: 60px 60px; animation: goo-spin 2.8s linear infinite; }
+  .goo-dot {
+    transform-box: view-box;
+    transform-origin: 60px 60px;
+    transform: rotate(var(--goo-a)) translateY(var(--goo-r));
+    animation: goo-breathe 1.4s var(--ease-std) infinite alternate;
+  }
+  .goo-dot.is-a { --goo-a: 0deg; fill: var(--accent); }
+  .goo-dot.is-b { --goo-a: 120deg; fill: var(--sun); animation-delay: -.47s; }
+  .goo-dot.is-c { --goo-a: 240deg; fill: var(--accent); animation-delay: -.93s; }
+  @keyframes goo-spin { to { rotate: 360deg; } }
+  @keyframes goo-breathe { from { --goo-r: 0px; } to { --goo-r: -24px; } }
+  .culture-loading { display: grid; place-items: center; align-content: center; gap: 16px; background: transparent; color: var(--text-2); }
+  .culture-loading > span { color: var(--text-2); font-size: 14px; letter-spacing: .01em; }
+  .culture-loading.is-compact { display: flex; align-items: center; gap: 10px; }
+  .culture-loading.is-compact .goo-loader { width: 30px; height: 30px; }
+  #root > .culture-loading { min-height: 100dvh; background: var(--bg-app); }
+
+  /* Connecting: the corner field settles once behind the loader. */
+  .login-connecting { position: relative; isolation: isolate; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; padding: 0; background: var(--bg-app); color: var(--text-1); }
+  .login-connecting > .culture-loading { position: relative; z-index: 1; min-height: 0; width: auto; background: transparent; }
+  .login-connecting > .culture-loading > span { color: var(--text-1); font-size: 15px; }
+
+  /* Arrival: a fixed canvas covers then dissolves; the workspace underneath stays inert until it is gone. */
+  .login-arrival { position: fixed; inset: 0; z-index: 1000; isolation: isolate; }
+  .login-arrival-grid { position: absolute; inset: 0; opacity: 1; transform: none; }
+  .login-arrival > button {
+    position: absolute; z-index: 1; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom));
+    min-height: 40px; padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill);
+    background: rgba(12, 14, 9, .72); backdrop-filter: blur(14px); color: var(--text-1);
+    font: 600 13px/1 var(--font-sans); cursor: pointer;
+  }
+  .login-arrival > button:hover { border-color: var(--sun); color: var(--sun); }
+  .login-arrival > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* Login: blob art left 58%, form right 42%; phone stacks a 38vh band over the form. */
+  .login-nocturne {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 58fr) minmax(400px, 42fr);
+    grid-template-areas: "art panel";
+    min-height: 100dvh;
+    background: var(--bg-app);
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+  .login-art, .login-brand, .login-copy { grid-area: art; }
+  .login-art { position: sticky; top: 0; height: 100dvh; min-width: 0; }
+  .login-art::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(12, 14, 9, .55) 0%, transparent 22%, transparent 48%, rgba(12, 14, 9, .9) 100%);
+  }
+  .login-brand {
+    position: relative; z-index: 2; align-self: start; display: flex; align-items: center; gap: 12px;
+    padding: clamp(20px, 3vw, 40px);
+  }
+  .login-brand .rail-blob { flex-basis: 30px; width: 30px; height: 30px; }
+  .login-wordmark { font: 600 22px/1 var(--font-display); letter-spacing: -.03em; color: var(--text-1); }
+  .login-wordmark b { color: var(--accent); }
+  .login-division {
+    padding-left: 12px; border-left: 1px solid var(--line-strong);
+    font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2);
+  }
+  .login-copy {
+    position: relative; z-index: 2; align-self: end; max-width: 760px;
+    padding: 0 clamp(20px, 3vw, 40px) clamp(28px, 6vh, 64px); pointer-events: none;
+  }
+  .login-copy > p:not(.login-headline) { max-width: 36ch; margin: 18px 0 0; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+  .login-headline {
+    margin: 0; max-width: 11ch;
+    font-family: var(--font-display); font-size: clamp(40px, 5.3vw, 80px); font-weight: 600;
+    line-height: .98; letter-spacing: -.045em; color: var(--text-1);
+    text-shadow: 0 2px 30px rgba(12, 14, 9, .5);
+  }
+  .login-word { display: inline-block; white-space: nowrap; }
+  .login-letter {
+    display: inline-block;
+    animation: login-letter-in 420ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 18ms + 80ms);
+  }
+  .login-letter.is-stop { color: var(--accent); }
+  @keyframes login-letter-in { from { opacity: 0; transform: translateY(.4em); filter: blur(6px); } }
+
+  .login-panel-nocturne {
+    grid-area: panel; position: relative; z-index: 1; isolation: isolate;
+    display: flex; align-items: center; justify-content: center;
+    padding: 64px clamp(28px, 5vw, 80px);
+    background: var(--bg-app); border-left: 1px solid var(--line);
+  }
+  /* The field reaches 84px back over the art so its patches straddle the seam. */
+  .login-panel-nocturne > .login-grid-edge { inset: 0 0 0 -84px; width: calc(100% + 84px); z-index: -1; }
+  .login-form {
+    width: 100%; max-width: 400px;
+    animation: login-form-in 337ms cubic-bezier(.16, 1, .3, 1) 113ms both;
+  }
+  @keyframes login-form-in { from { opacity: 0; transform: translateY(12px); filter: blur(8px); } }
+  .login-eyebrow { margin: 0 0 20px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+  .login-form h1 { margin: 0; font: 600 clamp(34px, 3vw, 44px)/1.02 var(--font-display); letter-spacing: -.04em; color: var(--text-1); }
+  .login-lede { margin: 14px 0 36px; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+  .login-cta {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 18px 0 8px;
+    border: 0; border-radius: var(--radius-control); background: var(--accent); color: var(--bg-app);
+    font: 600 15px/1 var(--font-sans); text-decoration: none; cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(255, 32, 112, .4), 0 14px 40px -12px rgba(255, 32, 112, .55);
+    transition: background-color var(--dur-fast) var(--ease-std), transform var(--dur-press) var(--ease-std);
+  }
+  .login-cta:not(:has(.login-cta-mark)) { justify-content: center; padding: 0 18px; }
+  .login-cta > span:not(.login-cta-mark) { flex: 1; }
+  .login-cta:hover { background: var(--accent-hover); color: var(--bg-app); }
+  .login-cta:active { transform: scale(.985); }
+  .login-cta:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+  .login-cta-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: #fff; }
+  .login-cta-mark svg { width: 20px; height: 20px; }
+  .login-cta-arrow { transition: transform var(--dur-fast) var(--ease-out); }
+  .login-cta:hover .login-cta-arrow { transform: translateX(3px); }
+  .login-note { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; color: var(--text-2); font-size: 13px; }
+  .login-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 10px var(--sun); }
+  .login-session { display: grid; gap: 16px; }
+  .login-session-status { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--success); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .login-session-status > span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .login-session-user { display: grid; gap: 4px; margin: 0; padding: 16px 0; border-block: 1px solid var(--line); }
+  .login-session-user strong { font-size: 16px; color: var(--text-1); }
+  .login-session-user span { font: 13px/1.4 var(--font-mono); color: var(--text-2); overflow-wrap: anywhere; }
+  .login-error-state { display: grid; gap: 14px; }
+  .login-error-state .error { margin: 0; padding: 12px 14px; border: 1px solid rgba(255, 107, 90, .4); border-radius: var(--radius-control); background: var(--critical-bg); color: var(--critical); }
+  .login-foot { margin: 48px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 12px; }
+
+  @media (max-width: 899px) {
+    .login-nocturne { grid-template-columns: minmax(0, 1fr); grid-template-rows: 38vh auto; grid-template-areas: "art" "panel"; }
+    .login-art { position: relative; height: 38vh; }
+    .login-art::after { background: linear-gradient(180deg, rgba(12, 14, 9, .75) 0%, transparent 30%, transparent 40%, rgba(12, 14, 9, .92) 100%); }
+    .login-copy { padding-bottom: 20px; }
+    .login-copy > p:not(.login-headline) { display: none; }
+    .login-headline { font-size: clamp(34px, 10vw, 48px); max-width: none; }
+    .login-panel-nocturne { align-items: flex-start; padding: 36px 20px 48px; border-left: 0; border-top: 1px solid var(--line); }
+    .login-panel-nocturne > .login-grid-edge { inset: 0; width: 100%; }
+    .login-lede { margin-bottom: 28px; }
+    .login-foot { margin-top: 36px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .goo-loader > g, .goo-dot { animation: none; --goo-r: -16px; }
+    .login-letter, .login-form { animation: none; }
+    .login-cta, .login-cta-arrow { transition: none; }
+  }
 }

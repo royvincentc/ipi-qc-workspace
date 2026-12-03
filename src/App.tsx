@@ -13,7 +13,9 @@ import {TopBar} from './shell/TopBar';
 import {MobileDock} from './shell/MobileDock';
 import Dialog from './dialog';
 import {isConstrainedDevice} from './motion';
-import {LoginFilm,LoginConnecting,WorkspaceArrival,hasLoginHandoff,rememberLoginHandoff} from './LoginFilm';
+import {LoginHeadline,LoginConnecting,WorkspaceArrival,hasLoginHandoff,rememberLoginHandoff} from './LoginFilm';
+import {BlobField} from './scene/BlobField';
+import {PixelField} from './scene/PixelField';
 const AdminCenter=lazy(()=>import('./admin'));
 const SampleDetailRoute=lazy(()=>import('./pages').then(module=>({default:module.SampleDetail})));
 const ReportsRoute=lazy(()=>import('./reports').then(module=>({default:module.Reports})));
@@ -220,56 +222,45 @@ export default function App(){
     if(!error && !data && !forceLogin) return hasLoginHandoff()?<LoginConnecting/>:<Loading/>;
     const signIn=(!error&&forceLogin) || error==='Sign in to access the workspace'||error.includes('session expired');
     return (
-      <div className="login-screen login-refined">
-        <aside className="login-story" aria-label="IPI QC Microbiology">
-          <div className="login-story-brand">
-            <span className="login-wordmark">ipi<b>.</b></span>
-            <span className="login-brand-division">QC Microbiology</span>
-          </div>
-          <div className="login-story-showcase">
-            <h2>Care in every<br/>detail.</h2>
-            <p>One workspace for the work behind every sample.</p>
-          </div>
-          <LoginFilm controls/>
-          <div className="login-story-footer">
-            <span>International Pharmaceuticals, Inc.</span>
-            <span>Quality Control Division</span>
-          </div>
-        </aside>
-        <section className="login-panel" aria-label="Sign in to IPI Micro-QC">
-          <main className="login-card" aria-labelledby="login-heading">
+      <div className="login-screen login-nocturne">
+        <div className="login-art"><BlobField variant="login"/></div>
+        <div className="login-brand">
+          <span className="rail-blob" aria-hidden="true"/>
+          <span className="login-wordmark">ipi<b>.</b></span>
+          <span className="login-division">QC Microbiology</span>
+        </div>
+        <div className="login-copy">
+          <LoginHeadline/>
+          <p>Sample intake, plate reading and report preparation, kept in one workspace.</p>
+        </div>
+        <section className="login-panel-nocturne" aria-label="Sign in to IPI Micro-QC">
+          <PixelField className="login-grid-edge"/>
+          <main className="login-form" aria-labelledby="login-heading">
+            <p className="login-eyebrow">International Pharmaceuticals, Inc.</p>
             <h1 id="login-heading">{data?.user?'Welcome back.':'Sign in.'}</h1>
-            <p className="login-kicker">Your laboratory, in focus.<br/>Continue to sample intake, worksheets, and report preparation.</p>
+            <p className="login-lede">Continue to sample intake, worksheets and report preparation.</p>
             {data?.user ? (
-              <div className="login-authenticated-badge">
-                <p className="login-authenticated-status">Active session</p>
-                <div className="login-authenticated-user">
-                  <span className="login-user-name">{data.user.name || data.user.email}</span>
-                  <span className="login-user-email">{data.user.email}</span>
-                </div>
-                <Link to="/" onClick={rememberLoginHandoff} className="button primary login-enter-button">Enter laboratory workspace <ArrowRight size={18} aria-hidden="true"/></Link>
+              <div className="login-session">
+                <p className="login-session-status"><span aria-hidden="true"/>Active session</p>
+                <p className="login-session-user"><strong>{data.user.name || data.user.email}</strong><span>{data.user.email}</span></p>
+                <Link to="/" onClick={rememberLoginHandoff} className="login-cta">Enter laboratory workspace <ArrowRight size={18} aria-hidden="true"/></Link>
               </div>
             ) : signIn ? (
               <>
-                <a className="login-google-button" href="/api/auth/login" onClick={rememberLoginHandoff}>
-                  <svg className="google-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8V33A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 17.9l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4Z"/></svg>
+                <a className="login-cta" href="/api/auth/login" onClick={rememberLoginHandoff}>
+                  <span className="login-cta-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8V33A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 17.9l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 5.8 29.5 4 24 4A20 20 0 0 0 5.8 15l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4Z"/></svg></span>
                   <span>Sign in with Google</span>
-                  <ArrowRight className="login-button-arrow" size={15} aria-hidden="true" />
+                  <ArrowRight className="login-cta-arrow" size={18} aria-hidden="true"/>
                 </a>
-                <div className="login-access-note">
-                  <span className="login-access-indicator" aria-hidden="true" />
-                  <p>Use your authorized Google account.</p>
-                </div>
+                <p className="login-note">Use your authorized Google account.</p>
               </>
             ) : (
               <div className="login-error-state">
                 <ErrorBox message={error || 'Unable to connect to laboratory API'}/>
-                <div className="login-error-actions">
-                  <button type="button" className="button primary" onClick={reload}>Retry connection</button>
-                </div>
+                <button type="button" className="login-cta" onClick={reload}>Retry connection</button>
               </div>
             )}
-            <div className="login-card-footer">Access managed by your administrator.</div>
+            <p className="login-foot">Access managed by your administrator.</p>
           </main>
         </section>
       </div>
