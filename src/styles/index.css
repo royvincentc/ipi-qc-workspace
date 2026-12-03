@@ -7,4 +7,6 @@
 @import "./tokens.css";
 @import "./base.css";
 @import "./controls.css";
+@import "./scene.css";
+@import "./glyph.css";
 @import "./shell.css";
