@@ -2,6 +2,11 @@
    Scoped to the workspace with :where() so the login screen keeps its own controls and specificity stays flat.
    Legacy route sheets still own layout (width, flex, grid placement); this layer owns paint, shape and motion. */
 @layer components {
+  .panel.padded > h2,.panel.padded > .section-heading h2 { letter-spacing:-.025em; }
+  .panel.padded > p:first-of-type { max-width:680px;color:var(--text-secondary); }
+  .form-grid { gap:12px; }
+  .form-grid .field { margin-bottom:6px; }
+  .oos-maker .form-grid + .section-heading { margin:24px 0 12px;padding-top:20px;border-top:1px solid var(--border-subtle); }
   /* Paint for legacy dashboard, table and dialog rules that live routes still use. */
   .tabs {
     display: flex;
