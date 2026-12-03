@@ -11,6 +11,10 @@
 
 **Spec:** This document + user brief (2026-12-03) + palette image `C:\Users\Roy\.claude\uploads\4bf372a4-df59-49ae-b876-7219a67fd28a\4a22b7f3-image.webp`. Task 1 rewrites `DESIGN.md` from this plan so executors read one source.
 
+## Palette amendment (2026-12-03, after review gate A)
+
+The user prefers the original palette. **Use obsidian `#0c0e09`, neon `#ff2070`, sun `#fcff1a`** with surfaces `#141710` / `#1e2218` / `#272c20`, text `#f6f7f2` / `#b8bca9` / `#8e9381`, lines `rgba(246,247,242,.13/.28)`, accent-soft `#331220`. `src/styles/tokens.css` is the source of truth. Wherever this plan says rose, read neon; teal, slate or deep green, read sun or the obsidian surfaces; wine, read obsidian ink. The blob scene shades neon rims and sun highlights on obsidian. Status colours are unchanged; critical `#FF6B5A` stays distinct from neon and is always labelled.
+
 ## Context
 
 The user authorized a complete overhaul: look, feel, motion, button hierarchy and tab locations. Decisions taken in planning:

@@ -4,29 +4,28 @@
   :root,
   .app-workspace,
   .app-workspace .route-stage > :not(.reception-home) {
-    /* Palette */
-    --ink-slate: #2F4454;
-    --ink-wine: #2E151B;
-    --ink-rose: #DA7B93;
-    --ink-teal: #376E6F;
-    --ink-deep: #1C3334;
+    /* Palette: the original IPI brand inks (user kept them over the slate/rose study, 2026-12-03) */
+    --brand-obsidian: #0c0e09;
+    --brand-neon: #ff2070;
+    --brand-sun: #fcff1a;
 
     /* Semantic colour */
-    --bg-app: #0D1618;
-    --surface-1: #132024;
-    --surface-2: var(--ink-deep);
-    --surface-3: var(--ink-slate);
-    --wine: var(--ink-wine);
-    --accent: var(--ink-rose);
-    --accent-hover: #E896AB;
-    --accent-soft: rgba(218, 123, 147, .14);
-    --teal: var(--ink-teal);
-    --teal-text: #7FBDBA;
-    --line: rgba(222, 238, 236, .08);
-    --line-strong: rgba(222, 238, 236, .16);
-    --text-1: #EEF3F2;
-    --text-2: #A9BDBD;
-    --text-3: #7A9496;
+    --bg-app: var(--brand-obsidian);
+    --surface-1: #141710;
+    --surface-2: #1e2218;
+    --surface-3: #272c20;
+    --wine: var(--brand-obsidian); /* ink on neon/sun fills */
+    --accent: var(--brand-neon);
+    --accent-hover: #ff4d8f;
+    --accent-soft: #331220;
+    --sun: var(--brand-sun);
+    --teal: var(--brand-sun);
+    --teal-text: var(--brand-sun);
+    --line: rgba(246, 247, 242, .13);
+    --line-strong: rgba(246, 247, 242, .28);
+    --text-1: #f6f7f2;
+    --text-2: #b8bca9;
+    --text-3: #8e9381;
     --success: #6FD3B0;
     --success-bg: rgba(111, 211, 176, .14);
     --warning: #F2B84B;
@@ -77,11 +76,11 @@
     --ink-secondary: var(--text-2);
     --ink-tertiary: var(--text-3);
     --accent-strong: var(--accent);
-    --accent-action: var(--accent);
+    --accent-action: var(--sun);
     --accent-action-hover: var(--accent-hover);
     --accent-ink: var(--wine);
     --accent-2: var(--teal-text);
-    --accent-2-soft: rgba(127, 189, 186, .14);
+    --accent-2-soft: rgba(252, 255, 26, .12);
     --accent-3: var(--teal-text);
     --selection-ink: var(--wine);
     --focus-ring: var(--accent);
@@ -93,9 +92,6 @@
     --color-critical-bg: var(--critical-bg);
     --color-info: var(--info);
     --color-info-bg: var(--info-bg);
-    --brand-obsidian: var(--bg-app);
-    --brand-neon: var(--accent);
-    --brand-sun: var(--accent);
     --reception-panel: var(--surface-1);
     --reception-edge: var(--line);
     --reception-control: var(--surface-1);

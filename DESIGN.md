@@ -4,7 +4,7 @@ Replaces the obsidian/pink/yellow operations direction (December 2026). Full imp
 
 ## Direction
 
-Dark only. A moody laboratory-at-night workspace built from five inks — slate `#2F4454`, wine `#2E151B`, rose `#DA7B93`, teal `#376E6F`, deep green `#1C3334` — with grainy organic blob art on sign-in and the overview hero, and flat, quiet working surfaces everywhere else. Content outranks chrome. Bold display type, mono numerals, glass only on floating layers.
+Dark only. A laboratory-at-night workspace built from the original IPI brand inks — obsidian `#0c0e09`, neon `#ff2070`, sun `#fcff1a` (the user kept these over the slate/rose study on 2026-12-03) — with grainy organic blob art in neon and sun on obsidian on sign-in and the overview hero, and flat, quiet working surfaces everywhere else. Content outranks chrome. Bold display type, mono numerals, glass only on floating layers.
 
 References: Render sign-in (corner pixel-field, 337ms blur-in form on `cubic-bezier(.16,1,.3,1)`, letter-split headline), Linear (quiet rail, ⌘K), Raycast (grouped palette, fast interactions), Vercel (1px lines, tabular mono), Stripe (KPI band then table), Resend (art on auth/hero only).
 
@@ -14,14 +14,15 @@ Source: `src/styles/tokens.css` (cascade layer `tokens`). Legacy sheets live in 
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg-app` | #0D1618 | page |
-| `--surface-1` | #132024 | panels, fields |
-| `--surface-2` | #1C3334 | raised, table header |
-| `--surface-3` | #2F4454 | hover, selected, secondary buttons |
-| `--accent` | #DA7B93 | primary action, active nav, focus |
-| `--wine` | #2E151B | text on rose |
-| `--text-1/2/3` | #EEF3F2 / #A9BDBD / #7A9496 | text |
-| `--success/warning/critical/info` | #6FD3B0 / #F2B84B / #FF6B5A / #8DB8E0 | QC status (critical is never rose) |
+| `--bg-app` | #0c0e09 (obsidian) | page |
+| `--surface-1` | #141710 | panels, fields |
+| `--surface-2` | #1e2218 | raised, table header |
+| `--surface-3` | #272c20 | hover, selected, secondary buttons |
+| `--accent` | #ff2070 (neon) | primary action, active nav, focus |
+| `--sun` | #fcff1a | secondary highlight, `--accent-action` |
+| `--wine` | #0c0e09 | ink on neon and sun fills |
+| `--text-1/2/3` | #f6f7f2 / #b8bca9 / #8e9381 | text |
+| `--success/warning/critical/info` | #6FD3B0 / #F2B84B / #FF6B5A / #8DB8E0 | QC status (critical is never neon; always labelled) |
 
 Type: Geist (UI), Geist Mono tabular (IDs, numbers), Unbounded (page titles, KPIs, login headline), all self-hosted via `@fontsource-variable`. Radius 10 control / 20 panel / pill. Flat surfaces with 1px lines; glass (`blur 18px`) on top bar, dock, palette, dialogs, menus, select pickers, toasts. Fixed non-animated grain overlay at 6%.
 

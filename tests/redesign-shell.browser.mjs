@@ -32,16 +32,16 @@ try {
   });
   const state = await read();
   assert.equal(state.theme, 'dark', 'html must be fixed to the dark theme');
-  assert.equal(state.meta.toLowerCase(), '#0d1618', 'browser chrome colour must match the page');
-  assert.equal(state.body, 'rgb(13, 22, 24)', 'body uses --bg-app');
-  assert.equal(state.workspace, 'rgb(13, 22, 24)', 'legacy .app-workspace tokens must be overridden');
+  assert.equal(state.meta.toLowerCase(), '#0c0e09', 'browser chrome colour must match the page');
+  assert.equal(state.body, 'rgb(12, 14, 9)', 'body uses --bg-app');
+  assert.equal(state.workspace, 'rgb(12, 14, 9)', 'legacy .app-workspace tokens must be overridden');
   assert.match(state.font, /^"?Geist/, 'body font is Geist');
   assert.ok(state.contrast >= 4.5, `--text-3 on --bg-app contrast ${state.contrast.toFixed(2)} must be >= 4.5`);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   const focus = await page.evaluate(() => ({tag: document.activeElement.tagName, outline: getComputedStyle(document.activeElement).outlineColor}));
   assert.equal(focus.tag, 'BUTTON', 'keyboard focus must reach the button');
-  assert.equal(focus.outline, 'rgb(218, 123, 147)', 'focus ring uses --accent');
+  assert.equal(focus.outline, 'rgb(255, 32, 112)', 'focus ring uses --accent');
   console.log(`PASS redesign shell 1440px: dark theme, bg-app, Geist, rose focus ring, text-3 contrast ${state.contrast.toFixed(2)}`);
 } finally {
   await browser.close();
