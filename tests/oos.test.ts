@@ -24,6 +24,6 @@ test('OOS values fill every template placeholder and name the three files',()=>{
  const withLots=oosValues({...form,includedProducts:' OPKL - EYJ170 \n\n  \nOPKL - EYJ171'});
  assert.equal(withLots.includedProducts,'OPKL - EYJ170\nOPKL - EYJ171');assert.equal(withLots.incBatchNo,'OPKL - EYJ170\nOPKL - EYJ171');
  assert.equal(Object.keys(v).length,16);
- assert.equal(oosFileName(form,'phase 1'),'FG-2026-005 OPKL 120 mL - EYJ169 SPC (JBG) phase 1.docx');
- assert.equal(oosFileName({...form,fill:'',batch:'A/B'},'alert notice'),'FG-2026-005 OPKL - A_B SPC (JBG) alert notice.docx');
+ assert.equal(oosFileName(form,'phase 1'),'2026-005 OPKL (FG) 120 mL - EYJ169 SPC (JBG) — Phase 1.docx');
+ assert.equal(oosFileName({...form,fill:'',batch:'A/B'},'alert notice'),'2026-005 OPKL (FG) - A_B SPC (JBG) — Alert Notice.docx');
 });

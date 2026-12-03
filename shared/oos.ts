@@ -34,5 +34,6 @@ export function oosValues(f:OosForm):Record<string,string>{
 }
 export function oosFileName(f:OosForm,document:typeof oosDocuments[number]){
  const v=oosValues(f);
- return `${v.type}-${v.year}-${v.number} ${f.shortName} ${f.fill} - ${v.batchNo} ${v.parameter} (${f.analystAbbrev.trim()}) ${document}.docx`.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,'_').replace(/\s+/g,' ');
+ const label={'alert notice':'Alert Notice','phase 1':'Phase 1','phase 2':'Phase 2'}[document];
+ return `${v.year}-${v.number} ${f.shortName} (${v.type}) ${f.fill} - ${v.batchNo} ${v.parameter} (${f.analystAbbrev.trim()}) — ${label}.docx`.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,'_').replace(/\s+/g,' ');
 }
