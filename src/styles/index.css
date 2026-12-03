@@ -10,3 +10,10 @@
 @import "./scene.css";
 @import "./glyph.css";
 @import "./shell.css";
+@import "./routes/dashboard.css";
+@import "./routes/intake-samples.css";
+@import "./routes/worksheet.css";
+@import "./routes/reports-oos.css";
+@import "./routes/library-shared.css";
+@import "./routes/assistant.css";
+@import "./routes/settings.css";
