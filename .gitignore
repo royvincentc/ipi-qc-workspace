@@ -9,3 +9,4 @@ artifacts/
 playwright-report/
 .playwright-cli/
 .vite/
+.playwright-mcp/
