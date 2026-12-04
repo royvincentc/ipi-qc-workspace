@@ -1,11 +1,12 @@
 import {useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
-import {ArrowDown,ArrowUp,ArrowUpDown,ArrowUpRight,ChevronDown,Columns3,Database,Lock,RefreshCw,Rows3,Save,Search,Unlock,X} from './components/LabIcons';
+import {ArrowDown,ArrowUp,ArrowUpDown,ArrowUpRight,Columns3,Database,Lock,RefreshCw,Rows3,Save,Search,Unlock,X} from './components/LabIcons';
 import type {Sample} from '../shared/model';
 import {defaultWorksheetLayout,worksheetColumnDefinitions,type WorksheetColumnId,type WorksheetLayout} from '../shared/worksheet-layout';
 import {useConfiguration} from './configuration';
 import {api} from './api';
 import {Badge,Empty,ErrorBox,Loading,Notice,Session,useCanEdit,useLoad,PageTitle} from './ui';
+import Dialog from './dialog';
 
 type WorksheetRecord=Sample&{
   sourceSheet?:string;
@@ -40,9 +41,11 @@ export default function Worksheet(){
   const [saving,setSaving]=useState(false);
   const [savingLayout,setSavingLayout]=useState(false);
   const [layoutSaveError,setLayoutSaveError]=useState('');
+  const [layoutOpen,setLayoutOpen]=useState(false);
   const [layoutDraft,setLayoutDraft]=useState<WorksheetLayout>(defaultWorksheetLayout);
   const [stickyOffsets,setStickyOffsets]=useState<Partial<Record<WorksheetColumnId,number>>>({});
   const tableRef=useRef<HTMLTableElement|null>(null);
+  const layoutTriggerRef=useRef<HTMLButtonElement|null>(null);
   const request=new URLSearchParams(params);
   const sort=params.get('sort')||'latest';
   request.set('limit',params.get('limit')||'25');
@@ -143,6 +146,8 @@ export default function Worksheet(){
     [next[index],next[nextIndex]]=[next[nextIndex],next[index]];
     return {...current,columns:next};
   });
+  // The dialog unmounts before it closes, so the browser cannot restore focus itself.
+  const closeLayout=()=>{setLayoutOpen(false);requestAnimationFrame(()=>layoutTriggerRef.current?.focus());};
   const clearFilters=()=>{setQuery('');setParams({});setEditingId(null);};
   const page=data?.page||1;
   const limit=data?.limit||Number(request.get('limit'))||25;
@@ -161,7 +166,7 @@ export default function Worksheet(){
   const renderCell=(record:WorksheetRecord,column:WorksheetColumnId)=>{
     switch(column){
       case 'identity':return <>
-        <Link to={`/samples/${record.id}`}><strong>{record.name||'Incomplete source record'}</strong><small>{record.ml||'No control number recorded'}</small><small className="worksheet-db-id" title={`Database record ID: ${record.id}`}><Database size={11}/>{shortDatabaseId(record.id)}</small></Link>
+        <Link to={`/samples/${record.id}`}><strong className="worksheet-name">{record.name||'Incomplete source record'}</strong><small className="worksheet-ml">{record.ml||'No control number recorded'}</small><small className="worksheet-db-id" title={`Database record ID: ${record.id}`}><Database size={11}/>{shortDatabaseId(record.id)}</small></Link>
         {record.duplicate?<Badge tone="red">Duplicate ML · separate record</Badge>:null}
       </>;
       case 'type':return <span className="worksheet-category">{config.value.sampleTypes.find(type=>type.id===record.category)?.name||record.categoryLabel||record.category}</span>;
@@ -180,9 +185,9 @@ export default function Worksheet(){
   };
 
   return <div className="worksheet-page">
-    <PageTitle title="Worksheet" description="A database-backed sample register with source traceability and editable workspace notes." action={<button className="button secondary worksheet-refresh" onClick={reload} aria-label="Refresh worksheet records"><RefreshCw size={16}/> Refresh table</button>}/>
+    <PageTitle glyph="worksheet" title="Worksheet" description="A database-backed sample register with source traceability and editable workspace notes." action={<button className="button secondary worksheet-refresh" onClick={reload} aria-label="Refresh worksheet records"><RefreshCw size={16}/> Refresh table</button>}/>
     <section className="panel worksheet-panel" aria-label="Sample worksheet">
-      <nav className="worksheet-types" aria-label="Filter by sample type">
+      <nav className="worksheet-types worksheet-type-tabs" aria-label="Filter by sample type">
         <button type="button" className="worksheet-type-tab" aria-pressed={!params.get('category')} onClick={()=>setFilter('category','')}>All records</button>
         {config.value.sampleTypes.map(type=><button key={type.id} type="button" className="worksheet-type-tab" aria-pressed={params.get('category')===type.id} onClick={()=>setFilter('category',type.id)}>{type.name}</button>)}
       </nav>
@@ -195,13 +200,14 @@ export default function Worksheet(){
         <label className="worksheet-filter"><span>Status</span><select aria-label="Filter by source status" value={params.get('status')||''} onChange={event=>setFilter('status',event.target.value)}><option value="">All statuses</option>{(data?.statuses||[]).map(status=><option key={status} value={status}>{status}</option>)}</select></label>
         <label className="worksheet-filter"><span>Sort</span><select aria-label="Sort worksheet records" value={sort} onChange={event=>setSort(event.target.value)}><option value="latest">Newest samples</option><option value="recent">Recently updated</option><option value="ml">ML number</option><option value="name">Sample name</option><option value="category">Sample type</option><option value="received">Received date</option><option value="source">Source location</option><option value="status">Source status</option><option value="note">Workspace note</option></select></label>
         <label className="worksheet-filter worksheet-page-size"><span>Rows</span><select aria-label="Rows per page" value={params.get('limit')||'25'} onChange={event=>setFilter('limit',event.target.value)}><option value="25">25</option><option value="50">50</option></select></label>
+        <div className="worksheet-toolbar-meta">
+          {data?<strong className="worksheet-count" aria-live="polite"><Database size={14}/>{total.toLocaleString()} {total===1?'record':'records'}</strong>:null}
+          {isAdmin?<button type="button" ref={layoutTriggerRef} className="button secondary small worksheet-layout-trigger" onClick={()=>setLayoutOpen(true)} aria-haspopup="dialog"><Columns3 size={15}/>Table layout{layoutDraft.locked?<Lock size={13}/>:<Unlock size={13}/>}<span className="sr-only">, {layoutDraft.locked?'locked':'unlocked'}{layoutDirty?', unsaved changes':''}</span>{layoutDirty?<span className="worksheet-layout-dirty" aria-hidden="true"/>:null}</button>
+          :<span className="worksheet-layout-readonly" role="status"><Lock size={13}/><span>{layoutDraft.frozenColumns} frozen {layoutDraft.frozenColumns===1?'column':'columns'} · {layoutDraft.frozenRows} pinned {layoutDraft.frozenRows===1?'row':'rows'}</span></span>}
+        </div>
       </div>
 
-      {isAdmin?<details className="worksheet-layout-details">
-        <summary>
-          <span className="worksheet-layout-summary-copy"><Columns3 size={16}/><span>Shared table layout</span></span>
-          <span className={`worksheet-layout-lock ${layoutDraft.locked?'is-locked':'is-unlocked'}`}>{layoutDraft.locked?<Lock size={13}/>:<Unlock size={13}/>} {layoutDraft.locked?'Locked':'Unlocked'}<ChevronDown size={14}/></span>
-        </summary>
+      {isAdmin&&layoutOpen?<Dialog title="Shared table layout" className="worksheet-layout-dialog" onClose={closeLayout}>
         {layoutError?<div className="worksheet-layout-load-error"><ErrorBox message={layoutError}/><button className="text-button" type="button" onClick={reloadLayout}>Retry</button></div>:null}
         {layout?<div className="worksheet-layout-editor">
           <p className="worksheet-layout-help">Column order and frozen panes apply to every workspace user. Unlock the layout to make changes.</p>
@@ -225,19 +231,17 @@ export default function Worksheet(){
           {layoutDraft.locked?<p className="worksheet-layout-state"><Lock size={13}/> The saved column order and frozen panes are locked for all users.</p>:<p className="worksheet-layout-state"><Unlock size={13}/> Changes are drafts until you save them for everyone.</p>}
           {layoutSaveError?<div className="worksheet-layout-save-error" role="alert">{layoutSaveError}</div>:null}
         </div>:null}
-      </details>:<div className="worksheet-layout-readonly" role="status"><Lock size={13}/><span>Shared layout · {layoutDraft.frozenColumns} frozen {layoutDraft.frozenColumns===1?'column':'columns'} · {layoutDraft.frozenRows} pinned {layoutDraft.frozenRows===1?'row':'rows'}</span></div>}
-
-      <div className="worksheet-register-line"><span><Database size={14}/> Stored sample records</span>{data?<strong aria-live="polite">{total.toLocaleString()} {total===1?'record':'records'}</strong>:null}</div>
+      </Dialog>:null}
       <ErrorBox message={error}/>
       {!data&&!error?<Loading/>:null}
       {error?<div className="worksheet-retry"><button className="button secondary small" onClick={reload}>Retry table load</button></div>:null}
-      {data&&!data.items.length?<Empty title={hasFilters?'No records match this view':'No records stored yet'}>{hasFilters?'Clear a filter or search term to widen the worksheet.':'Records appear here after a source sync has saved them to the workspace database.'}</Empty>:null}
+      {data&&!data.items.length?<Empty glyph="worksheet" title={hasFilters?'No records match this view':'No records stored yet'}>{hasFilters?'Clear a filter or search term to widen the worksheet.':'Records appear here after a source sync has saved them to the workspace database.'}</Empty>:null}
 
       {data&&data.items.length? <>
         <div className="table-scroll worksheet-table-scroll" aria-label="Scrollable sample table">
-          <table className="data-table worksheet-table" ref={tableRef}>
+          <table className="data-table worksheet-grid" ref={tableRef}>
             <caption className="sr-only">Saved sample records with source traceability and workspace notes. Newest received samples appear first by default.</caption>
-            <colgroup>{columns.map(column=><col key={column.id} style={{width:`${column.width}px`}}/>)}</colgroup>
+            <colgroup>{columns.map(column=><col key={column.id} data-column={column.id} style={{width:`${column.width}px`}}/>)}</colgroup>
             <thead><tr>{columns.map((column,index)=>{
               const sorted=sort===column.sort;
               const direction=sorted?activeDirection:column.defaultDirection;
@@ -247,7 +251,7 @@ export default function Worksheet(){
               </th>;
             })}</tr></thead>
             <tbody>{data.items.map((record,rowIndex)=><tr key={record.id} data-frozen-row={rowIndex<layoutDraft.frozenRows||undefined}>
-              {columns.map((column,index)=><td key={column.id} data-label={column.label} data-column={column.id} data-frozen-column={index<layoutDraft.frozenColumns||undefined} data-frozen-edge={index===layoutDraft.frozenColumns-1&&layoutDraft.frozenColumns>0||undefined} style={columnStyle(column.id,index)}>{renderCell(record,column.id)}</td>)}
+              {columns.map((column,index)=><td key={column.id} className={column.id==='note'&&editingId===record.id?'is-editing':undefined} data-label={column.label} data-column={column.id} data-frozen-column={index<layoutDraft.frozenColumns||undefined} data-frozen-edge={index===layoutDraft.frozenColumns-1&&layoutDraft.frozenColumns>0||undefined} style={columnStyle(column.id,index)}>{renderCell(record,column.id)}</td>)}
             </tr>)}</tbody>
           </table>
         </div>

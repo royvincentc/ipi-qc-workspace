@@ -42,7 +42,7 @@ export default function OosMaker(){
  const generate=async()=>{setBusy(true);setError('');try{setGenerated(await api<Generated>('/oos/generate','POST',form));}catch(e:any){setError(e.message);}finally{setBusy(false);}};
 
  return <div className="reports-workbench oos-maker">
-  <PageTitle title="OOS Maker" description="Fill the alert notice, Phase 1 and Phase 2 MLIR forms for one out-of-specification result."/>
+  <PageTitle glyph="oos" title="OOS Maker" description="Fill the alert notice, Phase 1 and Phase 2 MLIR forms for one out-of-specification result."/>
   <div className="reports-layout">
    <section className="panel padded report-setup-panel" aria-labelledby="oos-sample-title">
     <div className="section-heading"><h2 id="oos-sample-title">Sample</h2><FileText size={21} aria-hidden="true"/></div>

@@ -1,0 +1,41 @@
+/* MotionGlyph and page heading styles (Phase D task 8). */
+@layer components {
+  /* Glyph: strokes rest fully drawn (dashoffset 0); the draw-in only runs as an animation, so any
+     "animation: none" (reduced motion, paused workspace) leaves the finished drawing. */
+  .motion-glyph { display: block; flex: none; overflow: visible; color: var(--accent); }
+  .motion-glyph path { stroke: currentColor; stroke-dasharray: 1; stroke-dashoffset: 0; animation: glyph-draw 900ms var(--ease-out) calc(var(--i, 0) * 60ms) backwards; }
+  .motion-glyph path.is-accent { stroke: var(--sun); }
+  .motion-glyph-drift { transform-box: view-box; transform-origin: 50% 50%; animation: glyph-drift 12s ease-in-out 1.2s infinite; }
+
+  @keyframes glyph-draw {
+    from { stroke-dashoffset: 1; opacity: 0; }
+    12% { opacity: 1; }
+  }
+  @keyframes glyph-drift {
+    0%, 100% { transform: translate(0, 0) rotate(0) scale(1); }
+    30% { transform: translate(1.5px, -2px) rotate(2deg) scale(1.02); }
+    65% { transform: translate(-1.5px, 1px) rotate(-1.5deg) scale(.985); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motion-glyph path, .motion-glyph-drift { animation: none; }
+  }
+  .workspace-motion-paused .motion-glyph :is(path, .motion-glyph-drift) { animation: none; }
+
+  /* Page heading: glyph tile, display title, actions to the right (below on phones). */
+  .page-heading { display: flex; flex-flow: row wrap; align-items: center; gap: 16px 20px; margin: 0 0 24px; padding: 0 0 20px; border: 0; border-bottom: 1px solid var(--line); }
+  .page-heading .page-title-mark { display: grid; place-items: center; flex: 0 0 56px; width: 56px; height: 56px; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-app); color: var(--accent); box-shadow: none; }
+  .page-heading .page-heading-copy { flex: 1 1 320px; min-width: 0; max-width: none; }
+  .page-heading h1 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; color: var(--text-1); overflow-wrap: anywhere; }
+  .page-heading .page-heading-copy > p { max-width: 66ch; margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+  .page-heading .page-heading-action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: 0 1 auto; width: auto; margin-inline-start: auto; }
+
+  @media (max-width: 767px) {
+    .page-heading { gap: 14px; margin-bottom: 20px; padding-bottom: 16px; }
+    .page-heading .page-heading-copy { flex-basis: calc(100% - 72px); }
+    .page-heading h1 { font-size: 24px; }
+    .page-heading .page-heading-action { flex-basis: 100%; margin-inline-start: 0; }
+  }
+
+  /* Empty states can carry the route glyph in place of the generic flask. */
+  .empty .motion-glyph { margin-bottom: 16px; }
+}

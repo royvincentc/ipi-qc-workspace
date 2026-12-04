@@ -1,4 +1,19 @@
-@import "tailwindcss" source(none);
+/* Tailwind's layers get their own names (theme/base/components would collide with the Nocturne layers)
+   and sit before them, so legacy and Nocturne styles keep winning as they did when legacy was unlayered. */
+@layer tw-theme, tw-base, tw-utilities;
+@import "tailwindcss/theme.css" layer(tw-theme);
+@import "tailwindcss/preflight.css" layer(tw-base);
+@import "tailwindcss/utilities.css" layer(tw-utilities) source(none);
 @source "./";
 @source "../index.html";
 @source "../shared";
+
+@theme inline {
+  --color-accent: var(--accent);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+}

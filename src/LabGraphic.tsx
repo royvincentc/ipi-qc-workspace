@@ -25,8 +25,8 @@ export function LabGraphic({kind = 'dish'}: {kind?: 'dish' | 'assay' | 'sheets' 
             <stop offset="100%" stopColor="var(--glass-edge)" stopOpacity="0.28" />
           </linearGradient>
           <linearGradient id={`${id}lime`} x1="0.2" y1="0" x2="0.8" y2="1">
-            <stop offset="0%" stopColor="#f0fac0" />
-            <stop offset="100%" stopColor="#9bb34e" />
+            <stop offset="0%" stopColor="#fdff9e" />
+            <stop offset="100%" stopColor="#b9bc00" />
           </linearGradient>
           <linearGradient id={`${id}paper`} x1="0" y1="0" x2="0.9" y2="1">
             <stop offset="0%" stopColor="var(--paper-light)" />
@@ -34,7 +34,7 @@ export function LabGraphic({kind = 'dish'}: {kind?: 'dish' | 'assay' | 'sheets' 
           </linearGradient>
           <linearGradient id={`${id}tab`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#bedb65" stopOpacity="0.75" />
+            <stop offset="100%" stopColor="#fcff1a" stopOpacity="0.75" />
           </linearGradient>
         </defs>
 
@@ -73,7 +73,7 @@ export function LabGraphic({kind = 'dish'}: {kind?: 'dish' | 'assay' | 'sheets' 
                 [85, 71, 3.2], [93, 74, 3], [101, 71, 2.5], [77, 69, 2.8],
               ].map(([x, y, r], i) => (
                 <g key={i}>
-                  <circle cx={x} cy={y} r={r} fill={`url(#${id}lime)`} stroke="#8fa347" strokeWidth="0.5" />
+                  <circle cx={x} cy={y} r={r} fill={`url(#${id}lime)`} stroke="#8f9100" strokeWidth="0.5" />
                   <circle cx={x - r * 0.28} cy={y - r * 0.28} r={Math.max(0.7, r * 0.26)} fill="var(--glass-highlight)" opacity="0.75" />
                 </g>
               ))}
@@ -121,15 +121,15 @@ export function LabGraphic({kind = 'dish'}: {kind?: 'dish' | 'assay' | 'sheets' 
               <circle cx="72" cy="51" r="18" strokeWidth="0.85" />
               <circle cx="72" cy="51" r="7" strokeWidth="0.75" opacity="0.7" />
               <circle cx="72" cy="51" r="2" fill="var(--accent)" stroke="none" />
-              <path className="assay-sweep" d="M 72 10 a 41 41 0 0 1 41 41" stroke="#bedb65" strokeWidth="2.5" strokeLinecap="round" />
+              <path className="assay-sweep" d="M 72 10 a 41 41 0 0 1 41 41" stroke="#fcff1a" strokeWidth="2.5" strokeLinecap="round" />
             </g>
             <g className="assay-specimen">
               <circle cx="58" cy="48" r="7.5" fill="none" stroke="var(--accent)" strokeWidth="0.6" strokeDasharray="1.5 2" opacity="0.6" />
-              <circle cx="58" cy="48" r="4" fill={`url(#${id}lime)`} stroke="#8da048" strokeWidth="0.7" />
+              <circle cx="58" cy="48" r="4" fill={`url(#${id}lime)`} stroke="#8f9100" strokeWidth="0.7" />
               <circle cx="58" cy="48" r="1.3" fill="#fff" opacity="0.9" />
-              <circle cx="87" cy="41" r="2.8" fill={`url(#${id}lime)`} stroke="#8da048" strokeWidth="0.6" />
+              <circle cx="87" cy="41" r="2.8" fill={`url(#${id}lime)`} stroke="#8f9100" strokeWidth="0.6" />
               <circle cx="87" cy="41" r="1" fill="#fff" opacity="0.9" />
-              <circle cx="64" cy="65" r="2.5" fill={`url(#${id}lime)`} stroke="#8da048" strokeWidth="0.6" />
+              <circle cx="64" cy="65" r="2.5" fill={`url(#${id}lime)`} stroke="#8f9100" strokeWidth="0.6" />
               <circle cx="64" cy="65" r="0.9" fill="#fff" opacity="0.9" />
             </g>
           </>

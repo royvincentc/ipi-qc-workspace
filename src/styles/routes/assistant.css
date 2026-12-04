@@ -1,0 +1,324 @@
+/* Route styles: assistant (Phase E). /assistant chat with history rail and a floating glass composer;
+   FloatingAssistant trigger + drawer (bottom sheet on phones, trigger parked in the top bar). */
+@layer routes {
+  /* ---------- /assistant: one surface, history rail + conversation ---------- */
+  .app-workspace .route-stage > .assistant-shell {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    height: max(540px, calc(100dvh - var(--topbar-h) - 236px));
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface-1);
+    box-shadow: none;
+  }
+
+  .assistant-shell .assistant-history {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    max-height: none;
+    padding: 20px 14px;
+    overflow: hidden;
+    border: 0;
+    border-inline-end: 1px solid var(--line);
+    border-radius: 0;
+    background: rgba(12, 14, 9, .55);
+    box-shadow: none;
+  }
+  .assistant-history-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 0 6px; }
+  .assistant-history-heading h2 { margin: 4px 0 0; font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--text-1); }
+  .assistant-shell .eyebrow { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text-3); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .assistant-history .assistant-new-chat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 550;
+    transition: border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+  }
+  @media (hover: hover) { .assistant-history .assistant-new-chat:hover { border-color: var(--accent); color: var(--text-1); } }
+  .assistant-history-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; margin: 0 -4px; padding: 0 4px; overflow-y: auto; scrollbar-width: thin; }
+  .assistant-history-row { position: relative; display: flex; align-items: center; border-radius: 10px; transition: background-color var(--dur-fast) var(--ease-std); }
+  @media (hover: hover) { .assistant-history-row:hover { background: rgba(39, 44, 32, .55); } }
+  .assistant-history-row.active { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+  .assistant-history-item { display: grid; flex: 1; gap: 2px; min-width: 0; padding: 9px 10px; border: 0; background: transparent; color: var(--text-2); text-align: left; }
+  .assistant-history-item strong { overflow: hidden; font-size: 13px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+  .assistant-history-item small { color: var(--text-3); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .assistant-history-row.active .assistant-history-item { color: var(--text-1); }
+  .assistant-history .assistant-delete-chat { flex: none; width: 32px; min-width: 32px; height: 32px; min-height: 32px; margin-right: 4px; opacity: 0; transition: opacity var(--dur-fast) var(--ease-std); }
+  .assistant-history-row:is(:hover, :focus-within, .active) .assistant-delete-chat { opacity: 1; }
+  @media (hover: none) { .assistant-history .assistant-delete-chat { opacity: 1; } }
+  .assistant-history-empty { margin: 0; padding: 0 6px; color: var(--text-3); font-size: 12.5px; line-height: 1.5; }
+
+  /* Conversation column: header, scrolling messages, glass composer floating over their tail. */
+  .assistant-shell .assistant-page {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .assistant-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: transparent; }
+  .assistant-heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .assistant-heading h2 { margin: 2px 0 0; font-size: 15px; font-weight: 600; color: var(--text-1); }
+  .assistant-heading small { color: var(--text-3); font-size: 12px; }
+  .assistant-shell .assistant-avatar { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg-app); }
+
+  .assistant-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-height: 0;
+    padding: 28px max(24px, calc((100% - 780px) / 2)) 132px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-bottom: 132px;
+  }
+
+  .assistant-message,
+  .assistant-message.user { display: flex; align-items: flex-start; gap: 12px; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .assistant-message .assistant-message-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-app);
+    box-shadow: none;
+    color: var(--text-2);
+  }
+  .assistant-message .assistant-message-mark { width: 26px; height: 26px; }
+  .assistant-message .assistant-bubble {
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-1);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+  /* You: right-aligned neon-tinted bubble, no avatar. Assistant: plain prose beside its mark. */
+  .assistant-message.user { flex-direction: row-reverse; align-self: flex-end; max-width: min(78%, 620px); }
+  .assistant-message.user .assistant-message-avatar { display: none; }
+  .assistant-message.user .assistant-bubble {
+    padding: 11px 16px;
+    border: 1px solid rgba(255, 32, 112, .32);
+    border-radius: 18px 18px 6px 18px;
+    background: var(--accent-soft);
+    color: var(--text-1);
+  }
+  .assistant-message.is-error .assistant-bubble { padding: 11px 14px; border: 1px solid color-mix(in srgb, var(--critical) 45%, transparent); border-radius: 14px; background: var(--critical-bg); }
+  .assistant-thinking { color: var(--text-2); }
+
+  .assistant-markdown > :first-child { margin-top: 0; }
+  .assistant-markdown > :last-child { margin-bottom: 0; }
+  .assistant-markdown :is(p, ul, ol) { margin: 0 0 10px; }
+  .assistant-markdown :is(ul, ol) { padding-left: 20px; }
+  .assistant-markdown li + li { margin-top: 4px; }
+  .assistant-markdown li::marker { color: var(--accent); }
+  .assistant-markdown h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 650; color: var(--text-1); }
+  .assistant-markdown strong { color: var(--text-1); font-weight: 650; }
+  .assistant-markdown code { padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-app); color: var(--sun); font-family: var(--font-mono); font-size: .88em; }
+
+  :is(.assistant-messages, .floating-messages) .floating-starters { display: grid; gap: 10px; margin: 4px 0 0 44px; }
+  .floating-starters-label { color: var(--text-3); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .floating-starters-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .floating-starter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 7px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: left;
+    transition: border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+  }
+  @media (hover: hover) { .floating-starter-chip:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--text-1); transform: none; } }
+  .floating-starter-chip svg { color: var(--accent); }
+
+  /* Composer: a glass bar floating above the conversation. */
+  .assistant-page .assistant-composer {
+    position: absolute;
+    right: max(16px, calc((100% - 820px) / 2));
+    bottom: 18px;
+    left: max(16px, calc((100% - 820px) / 2));
+    z-index: 2;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .assistant-composer form,
+  .floating-composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 48px rgba(0, 0, 0, .5);
+    transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std);
+  }
+  .assistant-composer form:focus-within,
+  .floating-composer:focus-within { border-color: rgba(255, 32, 112, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 3px var(--accent-soft), 0 18px 48px rgba(0, 0, 0, .5); }
+  /* Legacy pins the input's 44px left inset with !important, so the icon sits inside it. */
+  .assistant-composer .assistant-input-wrap { position: relative; display: flex; flex: 1; align-items: center; min-width: 0; margin-left: -10px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text-3); }
+  .assistant-composer .assistant-input-wrap > svg { position: absolute; top: 50%; left: 14px; translate: 0 -50%; pointer-events: none; }
+  .assistant-composer .assistant-input-wrap input,
+  .floating-composer .floating-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-1);
+    font-size: 14.5px;
+  }
+  .assistant-composer .assistant-input-wrap input:focus-visible,
+  .floating-composer .floating-input:focus-visible { outline: 0; box-shadow: none; }
+  .assistant-composer .assistant-send { min-height: 44px; padding: 0 18px; border-radius: 13px; }
+  .floating-composer .floating-send { flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 13px; }
+
+  /* ---------- Floating trigger ---------- */
+  /* One placement for every route: fixed bottom-right, lifted above the phone dock and above a report editor's
+     sticky action footer. Phones park it in the top bar (below), so it never sits on the dock or the form fields. */
+  .app.app-workspace .lab-pet.miss-minutes {
+    position: fixed;
+    z-index: 95;
+    right: 24px;
+    bottom: 24px;
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 14px 36px rgba(0, 0, 0, .5);
+    transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std);
+  }
+  .app.app-workspace .lab-pet.miss-minutes:hover { border-color: var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 3px var(--accent-soft), 0 14px 36px rgba(0, 0, 0, .5); }
+  .app.app-workspace .lab-pet.miss-minutes .miss-minutes-avatar { width: 40px; height: 40px; }
+  .lab-pet .pet-online-dot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border: 2px solid var(--bg-app); border-radius: 50%; background: var(--success); }
+  .app.app-workspace:has(.sticky-actions) .lab-pet.miss-minutes { bottom: 104px; }
+
+  /* ---------- Drawer: glass panel bottom-right on desktop ---------- */
+  .app-workspace dialog.workspace-dialog.assistant-drawer {
+    inset: auto 24px 24px auto;
+    width: min(420px, calc(100vw - 32px));
+    max-width: none;
+    height: min(620px, calc(100dvh - 48px));
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    transform-origin: bottom right;
+  }
+  .assistant-drawer .floating-chat { position: static; display: grid; margin: 0; padding: 0; grid-template-rows: auto minmax(0, 1fr) auto; width: 100%; height: 100%; max-height: none; overflow: hidden; animation: none; }
+  .assistant-drawer .chat-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 14px 18px; border-bottom: 1px solid var(--line); background: transparent; }
+  .assistant-drawer .chat-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .assistant-drawer .chat-title strong { display: block; color: var(--text-1); font-size: 14.5px; font-weight: 600; }
+  .assistant-drawer .chat-title small { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: 12px; }
+  .assistant-drawer .chat-title .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px color-mix(in srgb, var(--success) 70%, transparent); }
+  .assistant-drawer .chat-pet { width: 36px; height: 36px; border-radius: 12px; background: var(--bg-app); }
+  .floating-messages { display: flex; flex-direction: column; gap: 18px; min-height: 0; padding: 18px; overflow-y: auto; overscroll-behavior: contain; }
+  .floating-message,
+  .floating-message.user { display: grid; gap: 6px; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .floating-message-label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .floating-message .floating-message-mark { width: 16px; height: 16px; }
+  .floating-message .floating-bubble { max-width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text-1); font-size: 14px; line-height: 1.6; }
+  .floating-message.user { justify-items: end; max-width: 86%; margin-left: auto; }
+  .floating-message.user .floating-bubble { padding: 10px 14px; border: 1px solid rgba(255, 32, 112, .32); border-radius: 16px 16px 6px 16px; background: var(--accent-soft); }
+  .floating-messages .floating-starters { margin: 0; }
+  .floating-thinking { color: var(--text-2); }
+  .assistant-drawer .floating-composer { margin: 0 12px 12px; }
+
+  /* ---------- Phone ---------- */
+  @media (max-width: 900px) {
+    .app-workspace .route-stage > .assistant-shell {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      height: calc(100dvh - var(--topbar-h) - var(--dock-space) - 48px);
+      min-height: 520px;
+    }
+    .assistant-shell .assistant-history { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+    .assistant-history-heading { flex: none; padding: 0; }
+    .assistant-history-heading > div { display: none; }
+    .assistant-history .assistant-new-chat { display: none; }
+    .assistant-history-list { flex-direction: row; flex: 1; margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .assistant-history-row { flex: 0 0 auto; max-width: 200px; }
+    .assistant-history-empty { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 767px) {
+    .route-stage:has(> .assistant-shell) > .page-heading .page-heading-copy > p { display: none; }
+    .assistant-header { padding: 10px 14px; }
+    .assistant-header .button { width: 44px; padding: 0; font-size: 0; gap: 0; }
+    .assistant-heading small { display: none; }
+    .assistant-messages { gap: 18px; padding: 18px 14px 112px; scroll-padding-bottom: 112px; }
+    .assistant-message.user { max-width: 88%; }
+    :is(.assistant-messages, .floating-messages) .floating-starters { margin-left: 0; }
+    .assistant-page .assistant-composer { right: 10px; bottom: 10px; left: 10px; }
+    .assistant-composer .assistant-send { width: 44px; padding: 0; font-size: 0; gap: 0; }
+
+    /* Trigger: parked in the top bar between the title and search, so it never sits on fields or the dock. */
+    .app.app-workspace .lab-pet.miss-minutes { top: 8px; right: 100px; bottom: auto; z-index: 105; width: 40px; height: 40px; border-radius: 13px; box-shadow: none; }
+    .app.app-workspace .lab-pet.miss-minutes .miss-minutes-avatar { width: 30px; height: 30px; }
+    .lab-pet .pet-online-dot { top: -2px; right: -2px; width: 9px; height: 9px; }
+    .app-workspace:has(.lab-pet) .shell-topbar .topbar-search { margin-left: 50px; }
+
+    /* Drawer: bottom sheet. */
+    .app-workspace dialog.workspace-dialog.assistant-drawer {
+      inset: auto 0 0 0;
+      width: 100%;
+      height: min(88dvh, 720px);
+      border-width: 1px 0 0;
+      border-radius: 24px 24px 0 0;
+      transform-origin: bottom center;
+    }
+    .assistant-drawer .floating-chat { padding-bottom: env(safe-area-inset-bottom); }
+    .assistant-drawer .chat-header { position: relative; padding-top: 22px; }
+    .assistant-drawer .chat-header::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line-strong); }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not(.workspace-motion-paused) .app-workspace dialog.workspace-dialog.assistant-drawer[open] { transition: translate var(--dur-enter) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+      @starting-style {
+        html:not(.workspace-motion-paused) .app-workspace dialog.workspace-dialog.assistant-drawer[open] { translate: 0 100%; scale: 1; }
+      }
+    }
+  }
+}

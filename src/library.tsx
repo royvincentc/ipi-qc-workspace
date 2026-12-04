@@ -26,7 +26,7 @@ export default function FileLibrary(){
  const pageCount=data?Math.max(1,Math.ceil(data.total/data.limit)):1;
 
  return <div className="library-page">
-  <PageTitle title="Files & documents" description="Find generated reports, historical references and authorized library files." action={<div className="library-header-actions">{user.role==='administrator'?<button className="button secondary" disabled={demo||busy||!!syncing} title={demo?'Drive refresh is unavailable in the local demo':undefined} onClick={refreshLibrary}><RefreshCw size={16}/>{busy?'Refreshing…':'Refresh library'}</button>:null}{user.role==='administrator'?<button className="button secondary" disabled={demo||busy||!!syncing} title="Move existing report files into Analyst → Year → Sample type → Month" onClick={organize}><FolderTree size={16}/>{syncing==='organize'?'Organizing…':'Organize Drive folders'}</button>:null}{user.role!=='viewer'?<button className="button secondary" disabled={demo||busy||!!syncing} title={demo?'Drive sync is unavailable in the local demo':'Upload all pending generated reports, across all pages and filters'} onClick={syncAll}><CloudUpload size={16}/>{syncing==='all'?'Syncing reports…':'Sync all to drive'}</button>:null}</div>}/>
+  <PageTitle glyph="library" title="Files & documents" description="Find generated reports, historical references and authorized library files." action={<div className="library-header-actions">{user.role==='administrator'?<button className="button secondary" disabled={demo||busy||!!syncing} title={demo?'Drive refresh is unavailable in the local demo':undefined} onClick={refreshLibrary}><RefreshCw size={16}/>{busy?'Refreshing…':'Refresh library'}</button>:null}{user.role==='administrator'?<button className="button secondary" disabled={demo||busy||!!syncing} title="Move existing report files into Analyst → Year → Sample type → Month" onClick={organize}><FolderTree size={16}/>{syncing==='organize'?'Organizing…':'Organize Drive folders'}</button>:null}{user.role!=='viewer'?<button className="button secondary" disabled={demo||busy||!!syncing} title={demo?'Drive sync is unavailable in the local demo':'Upload all pending generated reports, across all pages and filters'} onClick={syncAll}><CloudUpload size={16}/>{syncing==='all'?'Syncing reports…':'Sync all to drive'}</button>:null}</div>}/>
   {syncFailures.length?<section className="library-sync-failures" aria-label="Drive sync failures" role="status"><h2>{syncFailures.length} {syncFailures.length===1?'report needs':'reports need'} Drive attention</h2><ul>{syncFailures.map(f=><li key={f.id}><strong>{f.name}</strong><p>{f.error}</p></li>)}</ul></section>:null}
   <section className="panel library-panel" aria-label="Document library">
    <div className="library-toolbar">
@@ -38,7 +38,7 @@ export default function FileLibrary(){
    {!data?<Loading/>:data.items.length?<>
     <div className="library-list-heading"><span>Document</span><span>Record details</span><span className="sr-only">Actions</span></div>
     <div className="library-list">
-     {data.items.map((f:any)=><article className="library-row" key={f.id} aria-label={`Document ${f.name}`}>
+     {data.items.map((f:any)=><article className="library-row" data-kind={f.kind} key={f.id} aria-label={`Document ${f.name}`}>
       <FileText className="library-file-icon" size={20} aria-hidden="true"/>
       <div className="library-document"><strong title={f.name}>{f.name}</strong><small>{kindLabels[f.kind]||'Document'}{f.resultRevision?` · Result revision ${f.resultRevision}`:''}</small>{f.driveSyncError?<small className="library-sync-error">{f.driveSyncError}</small>:null}</div>
       <div className="library-record-state">{f.driveSyncError?<Badge tone="amber">Drive sync needs attention</Badge>:f.externalReviewRequired?<Badge tone="amber">External review required</Badge>:f.driveSyncedAt?<Badge tone="green">Synced to Drive</Badge>:<span className="library-state-quiet">Available</span>}</div>
@@ -52,7 +52,7 @@ export default function FileLibrary(){
      </article>)}
     </div>
     <div className="pagination library-pagination"><span>{data.total} {data.total===1?'document':'documents'} <span className="library-page-position">· Page {data.page} of {pageCount}</span></span><div className="library-page-actions"><button className="button secondary small" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Previous</button><button className="button secondary small" disabled={page*data.limit>=data.total} onClick={()=>setPage(p=>p+1)}>Next</button></div></div>
-   </>:<Empty title={q||kind?'No documents match these filters':'Your documents will appear here'}>Generate a report or ask an administrator to connect an authorized library folder.</Empty>}
+   </>:<Empty glyph="library" title={q||kind?'No documents match these filters':'Your documents will appear here'}>Generate a report or ask an administrator to connect an authorized library folder.</Empty>}
   </section>
  </div>;
 }

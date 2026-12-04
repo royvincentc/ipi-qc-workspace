@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
+import {loadStyles} from './css-cascade.mjs';
 
-const main=await readFile(new URL('../src/main.tsx',import.meta.url),'utf8');
-const styles=await Promise.all([...main.matchAll(/import '\.\/(.*?\.css)'/g)].map(match=>readFile(new URL('../src/'+match[1],import.meta.url),'utf8')));
+const styles=await loadStyles();
 const config={revision:1,changedBy:'fixture',value:{general:{theme:'light',density:'comfortable',appName:'Result entry fixture',dateFormat:'en-US'},sampleTypes:[{id:'EM',name:'Environmental Monitoring'}],tests:[]}};
 const sample={id:'sample-fixture',category:'EM',ml:'EM-FIXTURE',name:'Fixture swabbing session',batch:'FIXTURE',context:'Surface',fields:{},source:{fingerprint:'fixture'},received:'2026-11-20',status:'Testing',remarks:''};
 const criterion=(test,location='Fixture tank')=>({test,label:test,type:'numeric',unit:test==='ACCUPOINT'?'RLU':'cfu/swab',criterion:'Nmt 100 '+(test==='ACCUPOINT'?'RLU':'cfu/swab'),source:'approved-fixture',sourceLocation:'Fixture row',date:'2026-01-01',dateBasis:'owner-confirmed',revision:'1',location});
@@ -369,7 +369,7 @@ try{
    await reason.fill('Fixture reason');
    assert.ok(await reason.evaluate(element=>{const box=element.getBoundingClientRect(),footer=document.querySelector('.sticky-actions').getBoundingClientRect();return box.top>=0&&box.bottom<=footer.top;}),'focused input remains above the sticky footer');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'narrow and reflow layouts avoid overflow');
-   assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark','the workspace is dark only, whatever the configured theme');
    await page.screenshot({path:`output/playwright/result-entry-${width}-${theme}.png`,fullPage:true});
    assert.deepEqual(errors,[]);await page.close();
    console.log(`PASS ${width}x${height} ${theme}: untested result focus, footer clearance, no overflow`);

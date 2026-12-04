@@ -1,0 +1,210 @@
+/* Route styles: dashboard (Phase E, task 9). Hero band + KPI strip, receipts chart + sample mix, logbook. */
+@layer routes {
+  .app.app-workspace .reception-home { display: flex; flex-direction: column; gap: 20px; max-width: none; }
+
+  /* ---------- Hero band: blob art on the right, title and KPIs on clean obsidian to the left ---------- */
+  .dash-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    min-height: 240px;
+    padding: 24px 28px 26px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--bg-app);
+  }
+  .dash-hero > .dash-hero-art { position: absolute; inset: 0; z-index: -1; width: auto; height: auto; }
+  /* Scrim between the art and the copy, so labels and numerals never sit on bright blobs. */
+  .dash-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, var(--bg-app) 0, rgba(12, 14, 9, .9) 46%, rgba(12, 14, 9, .5) 66%, transparent 82%);
+    pointer-events: none;
+  }
+
+  .app.app-workspace .dash-heading {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    align-items: center;
+    gap: 16px 18px;
+  }
+  .dash-heading .page-title-mark { background: rgba(12, 14, 9, .6); }
+  .app.app-workspace .dash-heading h1 { font-size: 34px; letter-spacing: -.03em; animation: none; }
+  .app.app-workspace .dash-heading .reception-meta-strip { gap: 6px 14px; margin-top: 6px; font-size: 13px; color: var(--text-2); }
+  .dash-heading .reception-meta-item + .reception-meta-item::before { content: ""; display: inline-block; width: 3px; height: 3px; margin: 0 14px 3px 0; border-radius: 50%; background: var(--text-3); vertical-align: middle; }
+  .app.app-workspace .dash-actions { flex: none; gap: 8px; margin-inline-start: auto; }
+  .app.app-workspace .dash-actions .reception-action-btn {
+    height: 38px;
+    padding: 0 14px;
+    border-color: var(--line-strong);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    font-size: 13px;
+  }
+  .app.app-workspace .dash-actions .reception-action-btn:hover { background: var(--surface-3); border-color: var(--text-3); }
+
+  /* KPI strip: unboxed numerals divided by hairlines, accents only as small marks. */
+  .dash-kpis {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    width: min(100%, 900px);
+    margin: 0;
+  }
+  .dash-kpi { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; row-gap: 8px; min-width: 0; padding: 2px 24px 0; border-left: 1px solid var(--line); }
+  .dash-kpi:first-child { padding-left: 0; border-left: 0; }
+  .dash-kpi dt { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .dash-kpi dt::before { content: ""; flex: none; width: 14px; height: 3px; border-radius: 2px; background: var(--text-3); }
+  .dash-kpi.is-neon dt::before { background: var(--accent); }
+  .dash-kpi.is-sun dt::before { background: var(--sun); }
+  .dash-kpi.is-action dt::before { background: transparent; box-shadow: inset 0 0 0 1px var(--text-3); }
+  .dash-kpi dd { margin: 0; min-width: 0; }
+  .dash-kpi-value {
+    display: block;
+    color: var(--text-1);
+    font-family: var(--font-display);
+    font-size: 52px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+    animation: dash-fade var(--dur-enter) var(--ease-out) both;
+  }
+  .dash-kpi-value.is-pending { color: var(--text-3); animation: none; }
+  .dash-kpi-note { overflow: hidden; color: var(--text-3); font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+  .app.app-workspace .dash-kpi-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    color: var(--sun);
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -.03em;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+  .dash-kpi-link svg { transition: transform var(--dur-fast) var(--ease-out); }
+  .dash-kpi-link:hover svg { transform: translateX(4px); }
+  .dash-kpi-link:hover { color: var(--text-1); }
+  @keyframes dash-fade { from { opacity: 0; } }
+
+  /* ---------- Receipts chart (2/3) + sample mix (1/3) ---------- */
+  .app.app-workspace .dash-insights { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; margin: 0; }
+  .app.app-workspace .dash-insights :is(.reception-chart-panel, .operations-breakdown) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface-1);
+  }
+  .app.app-workspace .dash-insights .reception-chart-panel { padding: 22px 24px 14px; }
+  .app.app-workspace .dash-insights .reception-chart-header-row { align-items: flex-start; margin-bottom: 14px; }
+  .dash-panel-title h2, .app.app-workspace .operations-panel-heading h2 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+  .dash-panel-title p { margin: 4px 0 0; color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .app.app-workspace .dash-insights .reception-chart { height: 260px; }
+  .app.app-workspace .dash-insights .reception-legend { gap: 2px 4px; }
+  .app.app-workspace .dash-insights .reception-legend button { border-radius: var(--radius-pill); color: var(--text-2); font-size: 11px; font-weight: 600; letter-spacing: .03em; }
+  .app.app-workspace .dash-insights .reception-legend button.is-selected { border-color: var(--line-strong); background: var(--surface-3); color: var(--text-1); }
+  .app.app-workspace .dash-insights .reception-legend i { border-radius: 50%; }
+  .app.app-workspace .reception-chart-help { color: var(--text-3); font-size: 12px; }
+
+  /* Glass tooltip over the chart. */
+  .app.app-workspace .reception-chart-tooltip {
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), var(--shadow-lg);
+    font-family: var(--font-sans);
+  }
+  .app.app-workspace .reception-chart-tooltip b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .app.app-workspace .reception-chart-tooltip i { border-radius: 50%; width: 8px; height: 8px; }
+  .app.app-workspace .reception-chart-controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+
+  .app.app-workspace .dash-insights .operations-breakdown { display: flex; flex-direction: column; padding: 22px 22px 18px; }
+  .app.app-workspace .operations-mix-total strong { font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .app.app-workspace .operations-mix-total span { color: var(--text-3); }
+  .app.app-workspace .operations-mix-bars { border-radius: var(--radius-pill); background: var(--surface-2); }
+  .app.app-workspace .operations-mix-list button { color: var(--text-2); }
+  .app.app-workspace .operations-mix-list button[aria-pressed="true"] { color: var(--text-1); background: var(--surface-3); }
+  .app.app-workspace .operations-mix-list button strong { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-1); }
+  .app.app-workspace .operations-mix-list i { border-radius: 50%; }
+  .app.app-workspace .operations-text-link { margin-top: auto; padding-top: 14px; color: var(--sun); }
+
+  /* ---------- Logbook: the filter bar sticks under the top bar as glass ---------- */
+  .app.app-workspace .reception-log { overflow: visible; padding: 0 0 4px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface-1); }
+  .dash-log-bar {
+    position: sticky;
+    top: var(--topbar-h, 64px);
+    z-index: 5;
+    display: grid;
+    gap: 12px;
+    padding: 18px 24px 12px;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
+  .app.app-workspace .dash-log-bar .reception-log-heading { margin: 0; padding: 0; border: 0; }
+  .app.app-workspace .dash-log-bar h2 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+  .app.app-workspace .dash-log-bar .reception-categories { margin: 0; padding: 0; border: 0; }
+  .app.app-workspace .dash-log-bar .reception-filters { margin: 0; }
+  .app.app-workspace .reception-log .reception-results-meta { padding: 10px 24px 6px; color: var(--text-3); font-size: 12px; }
+  .app.app-workspace .reception-log .reception-table-scroll { margin: 0 12px; max-height: 560px; overflow: auto; background: transparent; }
+  .app.app-workspace .reception-log .reception-log-footer { padding: 12px 24px; color: var(--text-3); font-size: 12px; }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1100px) {
+    .dash-kpi { padding-inline: 16px; }
+    .dash-kpi-value { font-size: 44px; }
+    .app.app-workspace .dash-insights { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- Phone: 180px art band behind the title, KPIs 2x2 below ---------- */
+  @media (max-width: 767px) {
+    .app.app-workspace .reception-home { gap: 14px; }
+    .dash-hero { gap: 20px; min-height: 180px; padding: 18px 16px 20px; border-radius: 18px; }
+    .dash-hero > .dash-hero-art { bottom: auto; height: 180px; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+    .app.app-workspace .dash-heading { gap: 12px 14px; }
+    .app.app-workspace .dash-heading h1 { font-size: 24px; }
+    .app.app-workspace .dash-heading .page-heading-copy { flex-basis: calc(100% - 70px); }
+    .app.app-workspace .dash-actions { flex-basis: 100%; margin-inline-start: 0; }
+    .app.app-workspace .dash-actions .reception-action-btn { flex: 1; justify-content: center; min-height: 44px; }
+    .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); gap: 6px 0; width: 100%; }
+    .dash-kpi:nth-child(n + 3) { margin-top: 14px; }
+    .dash-kpi, .dash-kpi:first-child { padding: 0 0 0 14px; border-left: 1px solid var(--line); }
+    .dash-kpi dt { font-size: 11px; }
+    .dash-kpi-value { font-size: 36px; }
+    .dash-kpi-note { white-space: normal; }
+    .dash-hero::after { background: linear-gradient(100deg, rgba(12, 14, 9, .8) 0, rgba(12, 14, 9, .45) 50%, transparent 85%); }
+    .app.app-workspace .operations-mix-list { grid-template-columns: minmax(0, 1fr); }
+    .app.app-workspace .dash-kpi-link { height: 36px; font-size: 20px; }
+    .app.app-workspace .dash-insights { gap: 14px; }
+    .app.app-workspace .dash-insights .reception-chart-panel { padding: 18px 14px 12px; }
+    .app.app-workspace .dash-insights .reception-chart { height: 220px; }
+    .dash-log-bar { top: var(--topbar-h, 56px); padding: 14px 14px 10px; border-radius: 18px 18px 0 0; }
+    .app.app-workspace .reception-log { border-radius: 18px; }
+    .app.app-workspace .reception-log .reception-results-meta { padding-inline: 14px; }
+    .app.app-workspace .reception-log .reception-table-scroll { margin: 0 4px; }
+    .app.app-workspace .reception-log .reception-table { min-width: 680px; }
+    .app.app-workspace .reception-log .reception-table :is(.reception-id, td:nth-child(3), td:nth-child(4)) { white-space: nowrap; }
+    .app.app-workspace .reception-log .reception-log-footer { padding-inline: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dash-kpi-value { animation-duration: 120ms; }
+    .dash-kpi-link svg { transition: none; }
+  }
+}

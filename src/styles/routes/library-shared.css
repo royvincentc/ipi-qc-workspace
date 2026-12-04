@@ -1,0 +1,421 @@
+/* Route styles: library-shared (Phase E). /library file ledger; /shared tool lists, kanban board,
+   sticky-note editor and the Excalidraw frame. */
+@layer routes {
+  :where(.library-page) { min-width: 0; }
+  :where(.library-page .page-heading) { margin-bottom: 20px; }
+  :where(.library-page .page-heading-copy p) { max-width: 76ch; }
+  :where(.library-panel) { overflow: hidden; white-space: normal; }
+  :where(.library-toolbar) {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(150px, 190px) minmax(205px, 245px);
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+  :where(.library-toolbar .search) { min-width: 0; width: 100%; }
+  :where(.library-toolbar .search-field) { min-height: 38px; }
+  :where(.library-toolbar .search-field input) { min-width: 0; }
+  :where(.library-filter) { display: block; min-width: 0; }
+  :where(.library-filter select) { min-height: 38px; font-size: 12px; }
+  @media (max-width: 680px) {
+  :where(.library-page .page-heading) { align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  :where(.library-page .page-heading-action) { flex: 0 0 auto; }
+  :where(.library-page .page-heading-action .button) { width: 44px; min-height: 44px; overflow: hidden; padding: 0; font-size: 0; gap: 0; }
+  :where(.library-page .page-heading-action .button svg) { flex: 0 0 auto; }
+  :where(.library-toolbar) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 12px; }
+  :where(.library-toolbar .search) { grid-column: 1 / -1; }
+  :where(.library-toolbar .search-field, .library-toolbar .search-field input) { min-height: 44px; }
+  :where(.library-filter select) { min-height: 44px; padding-left: 9px; padding-right: 28px; font-size: 11px; }
+  }
+  /* ---------- /library ---------- */
+  .library-page .library-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* The list is the page: no card around it, just a toolbar and hairline rows. */
+  .library-page .library-panel {
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .library-page .library-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .library-page .library-toolbar > * { min-width: 0; margin: 0; }
+  .library-page .library-filter select { min-width: 180px; }
+
+  .library-page .library-list-heading {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 200px 300px;
+    gap: 16px;
+    margin: 0;
+    padding: 0 12px 10px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .library-page .library-list-heading > :first-child { grid-column: 1 / 3; }
+
+  .library-page .library-list { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; background: transparent; }
+  .library-page .library-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 200px 300px;
+    align-items: center;
+    transform: none;
+    gap: 16px;
+    min-height: 68px;
+    margin: 0;
+    padding: 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: background-color var(--dur-fast) var(--ease-std);
+  }
+  @media (hover: hover) {
+    .library-page .library-row:hover { background: rgba(30, 34, 24, .7); }
+  }
+  .library-page .library-row:focus-within { background: rgba(30, 34, 24, .7); }
+
+  /* Type tile: the file glyph sits in a tinted square keyed to the document kind. */
+  .library-page .library-file-icon {
+    box-sizing: content-box;
+    width: 20px;
+    height: 20px;
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--bg-app);
+    color: var(--text-2);
+  }
+  .library-page .library-row[data-kind="report"] .library-file-icon { border-color: rgba(255, 32, 112, .35); background: var(--accent-soft); color: var(--accent); }
+  .library-page .library-row[data-kind="oos"] .library-file-icon { border-color: color-mix(in srgb, var(--warning) 35%, transparent); background: var(--warning-bg); color: var(--warning); }
+  .library-page .library-row[data-kind="reference"] .library-file-icon { border-color: rgba(252, 255, 26, .3); background: rgba(252, 255, 26, .08); color: var(--sun); }
+
+  .library-page .library-document { display: grid; gap: 4px; min-width: 0; }
+  .library-page .library-document strong { overflow: hidden; color: var(--text-1); font-size: 14px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+  .library-page .library-document small { color: var(--text-3); font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  .library-page .library-document .library-sync-error { color: var(--warning); font-family: var(--font-sans); }
+  .library-page .library-record-state { display: flex; justify-content: flex-start; min-width: 0; text-align: left; }
+  .library-page .library-state-quiet { color: var(--text-3); font-family: var(--font-mono); font-size: 11.5px; }
+  .library-page .library-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+
+  /* Actions surface on hover or keyboard focus where hover exists; touch always shows them. */
+  @media (hover: hover) and (pointer: fine) {
+    .library-page .library-actions { opacity: 0; translate: 4px 0; transition: opacity var(--dur-fast) var(--ease-std), translate var(--dur-fast) var(--ease-out); }
+    .library-page .library-row:is(:hover, :focus-within) .library-actions,
+    .library-page .library-row:has(.library-sync-error) .library-actions { opacity: 1; translate: 0 0; }
+  }
+
+  .library-page .library-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 16px 12px 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .library-page .library-page-position { color: var(--text-3); }
+  .library-page .library-page-actions { display: flex; gap: 8px; font-family: var(--font-sans); }
+
+  .library-page .library-sync-failures {
+    margin: 0 0 20px;
+    padding: 16px 20px;
+    border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    border-radius: 16px;
+    background: var(--warning-bg);
+  }
+  .library-page .library-sync-failures h2 { margin: 0 0 8px; color: var(--warning); font-size: 14px; }
+  .library-page .library-sync-failures ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .library-page .library-sync-failures p { margin: 2px 0 0; color: var(--text-2); font-size: 12.5px; }
+
+  /* Empty and loading states sit on a quiet dashed field instead of a card. */
+  .library-page .library-panel > .empty,
+  .shared-tools .shared-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 64px 24px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-panel);
+    background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(255, 32, 112, .07), transparent 70%);
+    text-align: center;
+  }
+  .shared-tools .shared-empty h2 { margin: 18px 0 0; font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--text-1); }
+  .shared-tools .shared-empty p { max-width: 46ch; margin: 0 0 16px; color: var(--text-2); }
+  .shared-tools .shared-empty .shared-graphic { color: var(--accent); }
+
+  /* ---------- /shared list ---------- */
+  .shared-tools .shared-tools-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .shared-tools .shared-tools-bar .tabs { margin: 0; }
+  .shared-tools .shared-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shared-tools .shared-access {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 0 0 20px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 12.5px;
+  }
+  .shared-tools .shared-access > span { margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; }
+  .shared-tools .shared-resource-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .shared-tools .shared-resource-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    min-height: 84px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface-1);
+    transition: border-color var(--dur-fast) var(--ease-std), translate var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-std);
+  }
+  @media (hover: hover) {
+    .shared-tools .shared-resource-row:has(a):hover { border-color: rgba(255, 32, 112, .45); background: var(--surface-2); translate: 0 -2px; }
+  }
+  .shared-tools .shared-resource-row:focus-within { border-color: var(--accent); }
+  .shared-tools .shared-resource-icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255, 32, 112, .3); border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
+  .shared-tools .shared-resource-row > div { display: grid; gap: 4px; min-width: 0; }
+  .shared-tools .shared-resource-row a,
+  .shared-tools .shared-resource-row strong { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-1); font-size: 15px; font-weight: 600; text-decoration: none; }
+  /* Whole card is the link's hit area. */
+  .shared-tools .shared-resource-row a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .shared-tools .shared-resource-row a:focus-visible { outline: 0; }
+  .shared-tools .shared-resource-row a svg { flex: none; color: var(--text-3); transition: color var(--dur-fast) var(--ease-std), translate var(--dur-fast) var(--ease-out); }
+  .shared-tools .shared-resource-row:hover a svg { color: var(--accent); translate: 2px -2px; }
+  .shared-tools .shared-resource-row small { color: var(--text-3); font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- /shared/:id editor chrome ---------- */
+  .shared-editor .shared-editor-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 16px;
+    margin: 0 0 14px;
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .shared-editor .shared-editor-heading > div:not(.shared-toolbar-actions) { flex: 1 1 260px; min-width: 0; }
+  .shared-editor .shared-editor-heading h1 { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--text-1); overflow-wrap: anywhere; }
+  .shared-editor .shared-editor-heading p { margin: 4px 0 0; color: var(--text-3); font-size: 13px; }
+  .shared-editor .shared-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .shared-editor .shared-live-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 8px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text-3); font-size: 12.5px; }
+  .shared-editor .shared-connection { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--text-2); font-size: 12px; font-weight: 600; }
+  .shared-editor .shared-connection i { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
+  .shared-editor .shared-connection.online i { background: var(--success); box-shadow: 0 0 8px color-mix(in srgb, var(--success) 70%, transparent); }
+  .shared-editor .shared-participants { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* ---------- Kanban ---------- */
+  .shared-editor .kanban-workspace { display: flex; align-items: flex-start; gap: 20px; }
+  .shared-editor .kanban-board-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px 16px;
+    margin: 12px 0 16px;
+  }
+  .shared-editor .kanban-board-tools p { flex: 1 1 280px; margin: 0; color: var(--text-3); font-size: 12.5px; }
+  .shared-editor .kanban-jump .field { margin: 0; }
+  .shared-editor .kanban-columns { display: flex; gap: 14px; min-height: 420px; padding: 2px 2px 20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+  .shared-editor .kanban-column {
+    display: flex;
+    flex: 1 0 272px;
+    flex-direction: column;
+    max-width: 340px;
+    min-width: 0;
+    padding: 14px 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface-1);
+    scroll-snap-align: start;
+    transition: border-color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+  }
+  .shared-editor .kanban-column.drop-target { border-color: rgba(255, 32, 112, .55); background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface-1)); }
+  .shared-editor .kanban-column-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding: 0 4px 10px; border-bottom: 1px solid var(--line); }
+  .shared-editor .kanban-column-heading h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--text-1); font-size: 13px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
+  .shared-editor .kanban-column-heading h2 span { padding: 1px 7px; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--text-2); font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0; }
+  .shared-editor .kanban-note-stack { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 24px; }
+  .shared-editor .kanban-add-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 40px;
+    margin-top: 10px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 13px;
+    transition: border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+  }
+  @media (hover: hover) { .shared-editor .kanban-add-note:hover { border-color: var(--accent); color: var(--text-1); } }
+
+  /* Notes keep their paper colours (user data); the board around them stays dark. */
+  .shared-editor .sticky-note {
+    border-radius: 12px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 2px 6px rgba(0, 0, 0, .35);
+    transition: translate var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-std), opacity var(--dur-fast) var(--ease-std);
+  }
+  /* House field styles would paint the note body dark; it is ink on paper. */
+  .shared-editor .sticky-note :is(.sticky-open, .sticky-grip) { border: 0; background: transparent; box-shadow: none; color: var(--sticky-ink); }
+  .shared-editor .sticky-note textarea.sticky-body,
+  .shared-editor .sticky-note textarea.sticky-body:is(:hover, :focus) {
+    min-height: 64px;
+    padding: 4px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--sticky-ink);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .shared-editor .sticky-note textarea.sticky-body::placeholder { color: color-mix(in srgb, var(--sticky-ink) 50%, transparent); }
+  .shared-editor .sticky-note > small { color: color-mix(in srgb, var(--sticky-ink) 65%, transparent); font-family: var(--font-mono); font-size: 11px; }
+  .shared-editor .sticky-note.dragging { opacity: .35; box-shadow: none; }
+  /* The DragOverlay copy is the card in hand: lifted 2px with a soft shadow. */
+  .sticky-note.sticky-drag-preview { transform: none; translate: 0 -2px; box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 18px 40px -8px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 32, 112, .35); cursor: grabbing; }
+  .shared-editor .sticky-note.placed { animation: sticky-settle var(--dur-enter) var(--ease-out); }
+  @keyframes sticky-settle { from { translate: 0 -2px; } }
+  .shared-editor .sticky-note :focus-visible { outline: 2px solid var(--sticky-ink, var(--wine)); outline-offset: 2px; }
+
+  /* Note editor: a flat side panel; phones get it below the board. */
+  .shared-editor .sticky-editor {
+    position: sticky;
+    top: calc(var(--topbar-h) + 16px);
+    display: flex;
+    flex: 0 0 320px;
+    flex-direction: column;
+    gap: 16px;
+    width: 320px;
+    padding: 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: 20px;
+    background: var(--surface-1);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+  }
+  .shared-editor .sticky-editor .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
+  .shared-editor .sticky-editor .section-heading h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .shared-editor .sticky-editor textarea { min-height: 180px; resize: vertical; }
+  .shared-editor .sticky-colors { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+  .shared-editor .sticky-colors legend { margin-bottom: 8px; color: var(--text-2); font-size: 12.5px; font-weight: 600; }
+  .shared-editor .sticky-colors button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 10px 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--text-2); font-size: 12px; text-transform: capitalize; }
+  .shared-editor .sticky-colors button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text-1); }
+  .shared-editor .color-swatch { width: 18px; height: 18px; border: 1px solid rgba(0, 0, 0, .25); border-radius: 50%; background: var(--sticky-bg); }
+  .shared-editor .sticky-editor-status { color: var(--text-3); font-size: 12px; }
+  .shared-editor .shared-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shared-editor .sticky-conflict { padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent); border-radius: 12px; background: var(--warning-bg); color: var(--text-1); font-size: 13px; }
+
+  /* Column dialogs (add / manage) reuse the house dialog; only their inner spacing is set here. */
+  .kanban-column-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+  /* ---------- Drawing (Excalidraw, dark theme) ---------- */
+  .shared-editor .drawing-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 12px 0 14px; }
+  .shared-editor .drawing-tools p { margin: 0; color: var(--text-3); font-size: 12.5px; }
+  .shared-editor .drawing-tools > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shared-editor .shared-drawing {
+    height: calc(100dvh - var(--topbar-h) - 280px);
+    min-height: 480px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 20px;
+    background: #121212;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  }
+  .shared-editor .shared-drawing.drawing-fullscreen { border: 0; border-radius: 0; box-shadow: none; }
+  /* Keep the assistant trigger off Excalidraw's bottom-right controls. */
+  @media (min-width: 768px) { .app.app-workspace:has(.shared-drawing) .lab-pet.miss-minutes { bottom: 104px; } }
+
+  /* Narrow desktop/tablet: state and actions drop under the name. */
+  @media (max-width: 1180px) {
+    .library-page .library-list-heading { display: none; }
+    .library-page .library-row { grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; }
+    .library-page .library-row > :is(.library-record-state, .library-actions) { grid-column: 2; justify-content: flex-start; }
+    .library-page .library-actions { opacity: 1; translate: 0 0; }
+  }
+
+  /* ---------- Phone ---------- */
+  @media (max-width: 767px) {
+    .library-page .library-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .library-page .library-toolbar > :first-child { grid-column: 1 / -1; }
+    .library-page .library-filter select { min-width: 0; width: 100%; }
+    .library-page .library-list-heading { display: none; }
+    .library-page .library-row { grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; padding: 14px 4px; }
+    .library-page .library-row > :is(.library-record-state, .library-actions) { grid-column: 2; justify-content: flex-start; }
+    .library-page .library-pagination { padding-inline: 4px; }
+
+    .shared-tools .shared-tools-bar { align-items: stretch; flex-direction: column; }
+    .shared-tools .shared-toolbar-actions { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .shared-tools .shared-access { display: block; }
+    .shared-tools .shared-access > svg { margin-right: 6px; vertical-align: -3px; }
+    .shared-tools .shared-access > span { display: block; margin: 6px 0 0; }
+    .shared-tools .shared-empty { padding: 44px 18px; }
+
+    .shared-editor .shared-editor-heading h1 { font-size: 21px; }
+    .shared-editor .kanban-workspace { flex-direction: column; align-items: stretch; }
+    .shared-editor .kanban-column { flex-basis: 84%; }
+    .shared-editor .sticky-editor { position: static; flex-basis: auto; width: auto; box-shadow: none; }
+    .shared-editor .shared-drawing { height: calc(100dvh - var(--topbar-h) - var(--dock-space) - 200px); min-height: 380px; border-radius: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .library-page .library-actions,
+    .shared-tools .shared-resource-row,
+    .shared-editor .sticky-note { transition: none; }
+    .shared-editor .sticky-note.placed { animation: none; }
+    .shared-tools .shared-resource-row:hover { translate: none; }
+  }
+
+}
+

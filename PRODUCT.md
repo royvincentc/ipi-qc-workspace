@@ -35,7 +35,7 @@ Users work with laboratory sample records, monthly spreadsheet sections, specifi
 
 ## Brand Commitments
 
-The product name is IPI QC Microbiology Operations Dashboard. The interface should feel operational rather than marketing-oriented and support dense-but-not-cramped information presentation, fast scanning, strong hierarchy, minimal cards, and a distinctive non-generic-SaaS character. It must support light and dark modes, keyboard accessibility, iOS-level polish, and subtle motion.
+The product name is IPI QC Microbiology Operations Dashboard. The interface should feel operational rather than marketing-oriented and support dense-but-not-cramped information presentation, fast scanning, strong hierarchy, minimal cards, and a distinctive non-generic-SaaS character. It uses a dark interface only (decided 2026-12-03), with keyboard accessibility, iOS-level polish, and premium, purposeful motion.
 
 ## Evidence on Hand
 
@@ -54,4 +54,4 @@ The product name is IPI QC Microbiology Operations Dashboard. The interface shou
 
 ## Accessibility & Inclusion
 
-Keyboard accessibility is a confirmed requirement. The interface should remain usable for non-technical laboratory staff and support both light and dark modes. Additional product-specific accessibility standards remain undecided.
+Keyboard accessibility is a confirmed requirement. The interface should remain usable for non-technical laboratory staff; the interface is dark only (decided 2026-12-03), so text contrast must meet at least 4.5:1. Additional product-specific accessibility standards remain undecided.

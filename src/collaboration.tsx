@@ -37,7 +37,6 @@ import type { ResourceKind, SharedResource } from "../shared/collaboration";
 import { useSharedResource } from "./shared-resource";
 import { listLocal } from './shared-local';
 import Kanban from "./kanban";
-import "./collaboration.css";
 const Drawing = lazy(() => import("./drawing"));
 function BoardGraphic() {
   return (
@@ -127,7 +126,7 @@ export default function SharedTools() {
   const items = data?.filter((item) => item.kind === kind) || [];
   return (
     <div className="shared-tools">
-      <PageTitle
+      <PageTitle glyph="shared"
         title="Shared tools"
         description="Keep team notes moving, and work through ideas together."
         action={

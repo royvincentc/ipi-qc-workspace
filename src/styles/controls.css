@@ -1,0 +1,1265 @@
+/* Nocturne controls: buttons, fields, select, choice controls, segmented tabs.
+   Scoped to the workspace with :where() so the login screen keeps its own controls and specificity stays flat.
+   Legacy route sheets still own layout (width, flex, grid placement); this layer owns paint, shape and motion. */
+@layer components {
+  :where(main :is(button, [role="button"], a.button)[data-variant="primary"],
+  main button.primary, main .button-primary, main .btn-primary, main .button.primary) {
+    color: var(--accent-ink);
+    background: var(--accent-action);
+    border-color: var(--accent-action);
+  }
+  :where(.route-mark, .page-title-mark, [data-route-mark]) { color: var(--accent); }
+  @media (max-width: 640px) {
+  :where(main .panel.padded) { padding: 14px; }
+  }
+  @media (max-width: 640px) {
+  :where(main .page-heading) { margin-bottom: 12px; padding-bottom: 8px; }
+  :where(main .page-heading-copy > p) { margin-top: 5px; font-size: 12px; line-height: 1.4; }
+  :where(main .page-heading-action .button) { min-height: 36px; padding: 6px 10px; }
+  :where(main .panel.padded > p) { margin-block: 8px; font-size: 12px; line-height: 1.4; }
+  :where(main .panel.padded .section-heading) { margin-bottom: 8px; }
+  }
+  @media (max-width: 360px) {
+  :where(main .page-heading) { margin-bottom: 8px; padding-bottom: 4px; }
+  :where(main .panel.padded > p) { margin-block: 4px; font-size: 11px; line-height: 1.3; }
+  :where(main .panel.padded .section-heading) { margin-bottom: 4px; }
+  }
+  :where(.route-stage) { animation:route-notebook-enter var(--motion-enter) var(--motion-ease-out) both; }
+  :where(.app .data-table tbody tr) { animation:record-line-enter 260ms var(--motion-ease-out) both; }
+  :where(.app .data-table tbody tr:nth-child(1)) { animation-delay:20ms; }
+  :where(.app .data-table tbody tr:nth-child(2)) { animation-delay:45ms; }
+  :where(.app .data-table tbody tr:nth-child(3)) { animation-delay:55ms; }
+  :where(.app .data-table tbody tr:nth-child(4)) { animation-delay:75ms; }
+  :where(.app .data-table tbody tr:nth-child(5)) { animation-delay:95ms; }
+  :where(.app .data-table tbody tr:nth-child(n+6)) { animation-delay:110ms; }
+  :where(.app .badge) { transition:background-color var(--motion-state) ease-out,color var(--motion-state) ease-out,border-color var(--motion-state) ease-out; }
+  :where(.app .data-table tbody tr .badge) { animation:status-chip-enter 300ms var(--motion-ease-out) both; animation-delay:inherit; }
+  :where(.app .tabs button,.app [role="tab"]) { position:relative; overflow:hidden; }
+  :where(.app .category-card,.app .entity-items > button,.app .library-row,.app .test-card,.app .intake-review-row) {
+    transition:transform var(--motion-state) var(--motion-ease-out),background-color var(--motion-state) ease-out,border-color var(--motion-state) ease-out,box-shadow var(--motion-state) ease-out;
+  }
+  :where(.app .text-button) { transition:color var(--motion-quick) ease-out,background-color var(--motion-quick) ease-out,transform var(--motion-quick) var(--motion-ease-out); }
+  @media (prefers-reduced-motion:reduce) {
+  :where(.app .data-table tbody tr,.app .timeline-item) { transform:none!important; }
+  }
+  .panel.padded > h2,.panel.padded > .section-heading h2 { letter-spacing:-.025em; }
+  .panel.padded > p:first-of-type { max-width:680px;color:var(--text-secondary); }
+  .form-grid { gap:12px; }
+  .form-grid .field { margin-bottom:6px; }
+  .oos-maker .form-grid + .section-heading { margin:24px 0 12px;padding-top:20px;border-top:1px solid var(--border-subtle); }
+  /* Paint for legacy dashboard, table and dialog rules that live routes still use. */
+  .tabs {
+    display: flex;
+    gap: var(--space-6);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--space-4);
+    position: relative;
+  }
+  .tab:hover {
+    color: var(--text-primary);
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .data-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 11px 20px;
+    color: var(--text-tertiary);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-app);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    vertical-align: middle;
+    transition: background var(--transition-fast);
+    line-height: 1.45;
+  }
+  .data-table tbody tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.018);
+  }
+  .data-table tbody tr:hover td {
+    background: var(--bg-surface-hover);
+  }
+  .data-table tbody tr:hover td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .data-table td a strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    margin-bottom: 3px;
+  }
+  .data-table td a small,
+  .data-table td a .mono {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+    letter-spacing: 0.2px;
+  }
+  .data-table td a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .data-table td a:hover strong {
+    color: var(--accent);
+  }
+  .data-table td:last-child {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+    padding-right: 20px;
+  }
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: var(--bg-app);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .filters .search {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+  .secondary-filters {
+    padding: 10px 20px;
+    gap: 12px;
+    font-size: 12.5px;
+    background: transparent;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .secondary-filters label.field > span {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-app);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+  }
+  .pagination span:first-child {
+    margin-right: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table .badge {
+    white-space: nowrap;
+  }
+  .filters-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--bg-app);
+    border-bottom: 1px solid var(--border);
+  }
+  .filters-bar input, .filters-bar select {
+    height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+    width: auto;
+  }
+  .filters-bar input {
+    min-width: 220px;
+  }
+  .cmd-palette-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 17, 23, 0.8);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 12vh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-fast);
+  }
+  .cmd-palette-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .cmd-palette {
+    width: 100%;
+    max-width: 600px;
+    padding: 12px;
+    background: color-mix(in srgb, var(--bg-surface) 96%, var(--bg-app));
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    overflow: hidden;
+    transform: scale(0.98) translateY(8px);
+    transition: transform var(--transition-spring);
+  }
+  .cmd-palette-backdrop.open .cmd-palette {
+    transform: scale(1) translateY(0);
+  }
+  .cmd-input {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 4px;
+    font-size: 15px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+  }
+  .cmd-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-app);
+    color: var(--text-tertiary);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  }
+  .cmd-input-row:focus-within {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--bg-app) 92%, var(--accent-soft));
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .cmd-input-row .cmd-input {
+    flex: 1;
+    border: 0;
+    min-width: 0;
+  }
+  .cmd-input-row .icon-button { flex: 0 0 30px; width: 30px; height: 30px; }
+  .cmd-results { padding: 12px 4px 4px; max-height: min(420px, 60vh); overflow-y: auto; }
+  .cmd-results > p { padding: 14px 12px; margin: 0; }
+  .cmd-results > a { display: grid; gap: 2px; padding: 11px 12px; border-radius: var(--radius-sm); color: var(--text-primary); }
+  .cmd-results > a:hover, .cmd-results > a:focus-visible { background: var(--bg-surface-hover); outline: none; }
+  .cmd-results > a span, .cmd-results > a small { color: var(--text-secondary); }
+  .cmd-results .cmd-all-results { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 6px; color: var(--accent); border-top: 1px solid var(--border); border-radius: 0; }
+  .cmd-input:focus {
+    outline: none;
+  }
+  dialog.workspace-dialog {
+    width: min(620px, calc(100vw - 32px));
+    max-height: min(720px, calc(100vh - 48px));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .48);
+  }
+  dialog.workspace-dialog.wide { width: min(960px, calc(100vw - 32px)); }
+  dialog.workspace-dialog::backdrop { background: rgba(4, 12, 16, .72); backdrop-filter: blur(5px); }
+  dialog.workspace-dialog > .section-heading { margin: 0; padding: 18px 20px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--bg-surface-elevated) 42%, var(--bg-surface)); }
+  dialog.workspace-dialog > :not(.section-heading) { margin-left: 20px; margin-right: 20px; }
+  dialog.workspace-dialog > iframe { display: block; width: calc(100% - 40px); height: min(68vh, 620px); margin: 20px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-app); }
+  dialog.workspace-dialog:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 768px) {
+    .main-wrapper { margin-left: 0 !important; }
+    .cmd-palette-backdrop { padding: 8vh 12px 0; }
+    .cmd-palette { max-width: none; }
+    .lab-pet.miss-minutes { right: 12px; bottom: 14px; width: 60px; height: 60px; }
+  }
+  /* ---------- Buttons ---------- */
+  :where(.app-workspace) :is(.button, .reception-action-btn) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    background-image: none;
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -.005em;
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-std),
+      border-color var(--dur-fast) var(--ease-std),
+      box-shadow var(--dur-fast) var(--ease-std),
+      color var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) .button.small {
+    min-height: 32px;
+    padding: 6px 12px;
+    gap: 6px;
+    font-size: 12.5px;
+    border-radius: var(--radius-sm);
+  }
+
+  :where(.app-workspace) .button.primary {
+    border-color: var(--accent);
+    background: var(--accent) linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 55%);
+    color: var(--wine);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 0 rgba(0, 0, 0, .4), 0 6px 18px -10px rgba(255, 32, 112, .7);
+  }
+
+  :where(.app-workspace) :is(.button.secondary, .reception-action-btn) {
+    border-color: var(--line);
+    background: var(--surface-3);
+    color: var(--text-1);
+  }
+
+  :where(.app-workspace) .text-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-out);
+  }
+
+  :where(.app-workspace) .icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text-2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+  }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(.button, .reception-action-btn):hover:not(:disabled, [aria-disabled="true"]) {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      background-color: color-mix(in srgb, var(--surface-3), var(--text-1) 7%);
+    }
+
+    :where(.app-workspace) .button.primary:hover:not(:disabled, [aria-disabled="true"]) {
+      border-color: var(--accent-hover);
+      background-color: var(--accent-hover);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 1px 0 rgba(0, 0, 0, .4), 0 8px 24px -8px rgba(255, 32, 112, .55);
+    }
+
+    :where(.app-workspace) .text-button:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-hover); }
+
+    :where(.app-workspace) .icon-button:hover:not(:disabled) {
+      border-color: var(--line-strong);
+      background: var(--surface-3);
+      color: var(--text-1);
+    }
+  }
+
+  :where(.app-workspace) :is(.button, .reception-action-btn, .text-button):active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(.97);
+    transition-duration: var(--dur-press);
+  }
+
+  :where(.app-workspace) .icon-button:active:not(:disabled) {
+    transform: scale(.94);
+    transition-duration: var(--dur-press);
+  }
+
+  :where(.app-workspace) :is(.button, .reception-action-btn, .text-button, .icon-button):is(:disabled, [aria-disabled="true"]) {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* ---------- Fields ---------- */
+  :where(.app-workspace) label.field {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  :where(.app-workspace) label.field > span {
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1.4;
+  }
+
+  :where(.app-workspace) label.field > small {
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background-color: var(--surface-1);
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 1.4;
+    caret-color: var(--accent);
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, .25);
+    outline: none;
+    transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) textarea {
+    min-height: 108px;
+    resize: vertical;
+  }
+
+  :where(.app-workspace) :is(input, textarea)::placeholder {
+    color: var(--text-3);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):hover:not(:disabled, :focus) {
+      border-color: var(--line-strong);
+    }
+  }
+
+  /* Neon border + 3px halo reads as a 2px+ focus indicator; the outline would double it. */
+  :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible,
+  :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), textarea):focus {
+    border-color: var(--accent);
+    background-color: color-mix(in srgb, var(--surface-1), var(--accent) 3%);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(255, 32, 112, .22);
+    outline: none;
+  }
+
+  :where(.app-workspace) :is(input, select, textarea):user-invalid {
+    border-color: var(--critical);
+    box-shadow: 0 0 0 1px var(--critical), 0 0 0 4px var(--critical-bg);
+  }
+
+  :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):disabled {
+    border-style: dashed;
+    background-color: var(--bg-app);
+    color: var(--text-3);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  :where(.app-workspace) input:read-only:not([type="checkbox"], [type="radio"], :disabled) { background-color: var(--bg-app); }
+
+  /* Dates: dark native picker, neon calendar glyph. */
+  :where(.app-workspace) input:is([type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]) {
+    color-scheme: dark;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.app-workspace) input:is([type="date"], [type="datetime-local"], [type="month"], [type="week"])::-webkit-calendar-picker-indicator {
+    width: 18px;
+    height: 18px;
+    padding: 4px;
+    border-radius: 6px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff2070' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3.5 10h17'/%3E%3C/svg%3E") center / 16px no-repeat;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) input::-webkit-calendar-picker-indicator:hover { background-color: var(--accent-soft); }
+
+  /* Search wrappers own the box; their inner inputs are reset by legacy !important rules, so no double box. */
+  :where(.app-workspace) :is(.search.search-field, .settings-filter) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface-1);
+    color: var(--text-2);
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, .25);
+    outline: none;
+    transition: border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) :is(.search.search-field, .settings-filter) > svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--accent); }
+  :where(.app-workspace) :is(.search.search-field, .settings-filter) input { flex: 1; min-height: 40px; }
+
+  :where(.app-workspace) :is(.search.search-field, .settings-filter):focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(255, 32, 112, .22);
+    outline: none;
+  }
+
+  /* ---------- Select ---------- */
+  :where(.app-workspace) select {
+    appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b8bca9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-size: 16px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+
+  :where(.app-workspace) select:is([multiple], [size]:not([size="1"])) {
+    padding-right: 12px;
+    background-image: none;
+  }
+
+  :where(.app-workspace) select option {
+    background-color: var(--surface-2);
+    color: var(--text-1);
+  }
+
+  @supports (appearance: base-select) {
+    :where(.app-workspace) select:not([multiple]),
+    :where(.app-workspace) select:not([multiple])::picker(select) {
+      appearance: base-select;
+    }
+
+    /* No display here: route sheets hide some selects (e.g. the phone-only settings picker). */
+    :where(.app-workspace) select:not([multiple]) {
+      position: relative;
+      background-image: none;
+    }
+
+    /* Pinned like the fallback chevron, so the select's own display (set by route sheets) is untouched. */
+    :where(.app-workspace) select::picker-icon {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      width: 16px;
+      height: 16px;
+      margin-top: -8px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b8bca9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 16px no-repeat;
+      transition: rotate var(--dur-base) var(--ease-out);
+    }
+
+    :where(.app-workspace) select:open::picker-icon { rotate: 180deg; }
+    :where(.app-workspace) select:open { border-color: var(--accent); }
+
+    :where(.app-workspace) select::picker(select) {
+      min-width: anchor-size(width);
+      max-height: min(360px, 60dvh);
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      background: rgba(20, 23, 16, .82);
+      backdrop-filter: blur(18px) saturate(140%);
+      color: var(--text-1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 60px rgba(0, 0, 0, .55);
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+      transform-origin: top center;
+      transition:
+        opacity 180ms var(--ease-out),
+        translate 180ms var(--ease-out),
+        scale 180ms var(--ease-out),
+        overlay 180ms allow-discrete,
+        display 180ms allow-discrete;
+    }
+
+    :where(.app-workspace) select:not(:open)::picker(select) {
+      opacity: 0;
+      translate: 0 -4px;
+      scale: .98;
+    }
+
+    @starting-style {
+      :where(.app-workspace) select:open::picker(select) {
+        opacity: 0;
+        translate: 0 -4px;
+        scale: .98;
+      }
+    }
+
+    :where(.app-workspace) select option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+    }
+
+    :where(.app-workspace) select option:is(:hover, :focus-visible) {
+      background: var(--surface-3);
+      color: var(--text-1);
+      outline: none;
+    }
+
+    :where(.app-workspace) select option:checked {
+      background: var(--accent-soft);
+      color: var(--text-1);
+      font-weight: 600;
+    }
+
+    :where(.app-workspace) select option::checkmark {
+      order: 1;
+      margin-left: auto;
+      content: "";
+      width: 14px;
+      height: 14px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ff2070' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E") center / 14px no-repeat;
+    }
+
+    :where(.app-workspace) select option:disabled { opacity: .45; cursor: not-allowed; }
+  }
+
+  /* ---------- Checkbox and radio ---------- */
+  /* Result and outcome radios are visually hidden behind their segmented labels; leave them alone. */
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only) {
+    appearance: none;
+    position: relative;
+    display: inline-grid;
+    place-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 5px;
+    background: var(--surface-1);
+    vertical-align: -3px;
+    cursor: pointer;
+    transform: none;
+    transition: background-color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  :where(.app-workspace) input[type="radio"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only) { border-radius: 50%; }
+
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only)::before {
+    content: "";
+    display: block;
+  }
+
+  /* Tick drawn left to right by a clip wipe. */
+  :where(.app-workspace) input[type="checkbox"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only)::before {
+    width: 12px;
+    height: 12px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230c0e09' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.2 6.3 2.4 2.4 5.2-5.6'/%3E%3C/svg%3E") center / 12px no-repeat;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--dur-fast) var(--ease-out);
+  }
+
+  :where(.app-workspace) input[type="radio"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only)::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--wine);
+    scale: 0;
+    transition: scale var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):hover:not(:disabled, :checked) {
+      border-color: var(--accent);
+    }
+  }
+
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):is(:checked, :indeterminate) {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(255, 32, 112, .16), 0 0 14px -2px rgba(255, 32, 112, .55);
+  }
+
+  :where(.app-workspace) input[type="checkbox"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):checked::before { clip-path: inset(0 0 0 0); }
+  :where(.app-workspace) input[type="radio"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):checked::before { scale: 1; }
+
+  :where(.app-workspace) input[type="checkbox"]:not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):indeterminate::before {
+    width: 9px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--wine);
+    clip-path: none;
+  }
+
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only):disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* House checkbox label: box then text, wraps as a unit in inline lists. */
+  :where(.app-workspace) label.checkbox {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-inline-end: 18px;
+    padding-block: 4px;
+    color: var(--text-1);
+    line-height: 20px;
+    cursor: pointer;
+  }
+
+  :where(.app-workspace) label.checkbox > input { margin-top: 1px; }
+  :where(.app-workspace) label.checkbox:has(> input:disabled) { color: var(--text-3); cursor: not-allowed; }
+
+  /* ---------- Segmented controls ---------- */
+  :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs, .result-toggle) {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-1);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  :where(.app-workspace) .result-toggle { flex-wrap: wrap; overflow: visible; }
+
+  :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > :is(button, a, .tab),
+  :where(.app-workspace) .result-toggle-option span {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: pointer;
+    transition: color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  :where(.app-workspace) .result-toggle-option span { width: 100%; min-height: 40px; padding: 8px 10px; white-space: normal; text-align: center; }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > :is(button, a, .tab):hover:not(:disabled),
+    :where(.app-workspace) .result-toggle-option:hover input:not(:disabled, :checked) + span {
+      color: var(--text-1);
+    }
+  }
+
+  /* Selected without the motion layer (no JS, .worksheet-types, result radios): paint the segment itself. */
+  :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > :is(button, a, .tab):is(.active, .selected, [aria-pressed="true"], [aria-selected="true"], [aria-current="page"]),
+  :where(.app-workspace) .result-toggle-option input:checked + span {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(255, 32, 112, .38), 0 0 18px -6px rgba(255, 32, 112, .6);
+  }
+
+  :where(.app-workspace) .result-toggle-option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :where(.app-workspace) .result-toggle-option input:disabled + span { opacity: .45; cursor: not-allowed; }
+
+  /* SelectionMotion's travelling pill (src/Experience.tsx) carries the selected paint instead. */
+  :where(.app-workspace) .selection-host > :is(button, a, .tab):is(.active, .selected, [aria-pressed="true"], [aria-selected="true"]) {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :where(.app-workspace) .selection-layer:not([hidden]) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    display: block;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px rgba(255, 32, 112, .38), 0 0 18px -6px rgba(255, 32, 112, .6);
+    pointer-events: none;
+    transition: transform var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out), height var(--dur-base) var(--ease-out);
+  }
+
+  :where(.app-workspace) .selection-layer[hidden] { display: none; }
+
+  /* Swab method cards (kept class) select like large segments. */
+  :where(.app-workspace) .swab-method-switcher .button.swab-method[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text-1);
+  }
+
+  /* ---------- Surfaces ---------- */
+  :where(.app-workspace) .panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface-1);
+    background-image: none;
+    box-shadow: none;
+  }
+
+  /* One card level only: an inner panel is a raised area, not another bordered card. */
+  :where(.app-workspace) .panel .panel {
+    border-color: transparent;
+    border-radius: 14px;
+    background: var(--surface-2);
+  }
+
+  /* ---------- Status ---------- */
+  :where(.app-workspace) :is(.badge, .reception-status-badge, .reception-shift-badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 22px;
+    padding: 2px 9px 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  :where(.app-workspace) .badge::before {
+    content: "";
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: none;
+  }
+
+  :where(.app-workspace) :is(.reception-status-badge, .reception-shift-badge) .status-dot {
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+  }
+
+  :where(.app-workspace) :is(.badge.green, .reception-status-badge.status-released, .reception-shift-badge) {
+    border-color: color-mix(in srgb, var(--success) 32%, transparent);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  :where(.app-workspace) :is(.badge.amber, .reception-status-badge:is(.status-on-going, .status-ongoing, .status-pending, .status-in-progress, .status-for-retest)) {
+    border-color: color-mix(in srgb, var(--warning) 32%, transparent);
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  :where(.app-workspace) :is(.badge.red, .reception-status-badge:is(.status-failed, .status-fail, .status-rejected, .status-oos)) {
+    border-color: color-mix(in srgb, var(--critical) 40%, transparent);
+    background: var(--critical-bg);
+    color: var(--critical);
+  }
+
+  :where(.app-workspace) .badge.blue {
+    border-color: color-mix(in srgb, var(--info) 32%, transparent);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  :where(.app-workspace) :is(.badge.green, .reception-status-badge.status-released)::before { box-shadow: 0 0 8px color-mix(in srgb, var(--success) 70%, transparent); }
+  :where(.app-workspace) .badge.red::before { box-shadow: 0 0 8px color-mix(in srgb, var(--critical) 70%, transparent); }
+
+  :where(.app-workspace) .status-dot.live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--success) 70%, transparent);
+  }
+
+  /* ---------- Tables ---------- */
+  /* The worksheet keeps its own frozen-column table until its route task. */
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(20, 23, 16, .86);
+    backdrop-filter: blur(12px) saturate(140%);
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) td {
+    padding: 12px 16px; /* 20px line + padding = 44px row; no fixed height, phone card layouts turn cells into blocks */
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-1);
+    vertical-align: middle;
+  }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) tbody tr:last-child td { border-bottom: 0; }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) tbody tr {
+    transition: background-color var(--dur-fast) var(--ease-std);
+  }
+
+  @media (hover: hover) {
+    :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) tbody tr:hover {
+      background: rgba(39, 44, 32, .4);
+    }
+  }
+
+  :where(.app-workspace) :is(.data-table, .reception-table, table).compact :is(td, th) { padding-block: 8px; }
+
+  :where(.app-workspace) :is(.mono, .reception-id, td code) {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em;
+  }
+
+  :where(.app-workspace) :is(.table-wrap, .table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  /* ---------- Disclosure ---------- */
+  :where(.app-workspace) details > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  :where(.app-workspace) details > summary::-webkit-details-marker { display: none; }
+
+  :where(.app-workspace) details > summary:not(:has(svg)) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Summaries that bring their own icon keep it; text-only ones get the rotating chevron. */
+  :where(.app-workspace) details > summary:not(:has(svg))::after {
+    content: "";
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b8bca9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transition: rotate var(--dur-fast) var(--ease-out);
+  }
+
+  :where(.app-workspace) details[open] > summary:not(:has(svg))::after { rotate: 180deg; }
+
+  /* ---------- Dialog ---------- */
+  :where(.app-workspace) dialog.workspace-dialog {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-panel);
+    background: rgba(20, 23, 16, .84);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    color: var(--text-1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 40px 120px rgba(0, 0, 0, .6);
+    opacity: 1;
+    scale: 1;
+    animation: none;
+    transition: opacity var(--dur-base) var(--ease-out), scale var(--dur-base) var(--ease-out), overlay var(--dur-base) allow-discrete, display var(--dur-base) allow-discrete;
+  }
+
+  @starting-style {
+    :where(.app-workspace) dialog.workspace-dialog[open] { opacity: 0; scale: .96; }
+  }
+
+  :where(.app-workspace) dialog.workspace-dialog::backdrop {
+    background: rgba(6, 7, 4, .6);
+    backdrop-filter: blur(8px);
+    opacity: 1;
+    animation: none;
+    transition: opacity var(--dur-base) var(--ease-std), overlay var(--dur-base) allow-discrete, display var(--dur-base) allow-discrete;
+  }
+
+  @starting-style {
+    :where(.app-workspace) dialog.workspace-dialog[open]::backdrop { opacity: 0; }
+  }
+
+  :where(.app-workspace) dialog.workspace-dialog:not(.assistant-drawer) > .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+  }
+
+  :where(.app-workspace) dialog.workspace-dialog > .section-heading h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  /* The assistant drawer is the glass itself; its chat fills it without a second card. */
+  :where(.app-workspace) dialog.workspace-dialog.assistant-drawer {
+    overflow: hidden;
+    border-radius: 24px;
+    transform-origin: bottom right;
+  }
+
+  :where(.app-workspace) .assistant-drawer .floating-chat {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* ---------- Toast ---------- */
+  :where(.app-workspace) .toast {
+    position: fixed;
+    right: auto;
+    bottom: 24px;
+    left: calc(50% + var(--rail-w, 0px) / 2);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: min(520px, calc(100vw - 32px));
+    padding: 8px 8px 8px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: rgba(20, 23, 16, .84);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    color: var(--text-1);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 50px rgba(0, 0, 0, .5);
+    translate: -50% 0;
+    animation: none;
+    transition: opacity var(--dur-enter) var(--ease-out), translate var(--dur-enter) var(--ease-out);
+  }
+
+  @starting-style {
+    :where(.app-workspace) .toast { opacity: 0; translate: -50% 16px; }
+  }
+
+  /* Neutral notices get the rare sun mark; errors get a labelled critical mark (role=alert carries the meaning). */
+  :where(.app-workspace) .toast::before {
+    content: "";
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sun);
+    box-shadow: 0 0 10px rgba(252, 255, 26, .55);
+  }
+
+  :where(.app-workspace) .toast.bad {
+    border-color: color-mix(in srgb, var(--critical) 55%, transparent);
+    background: color-mix(in srgb, rgba(20, 23, 16, .88), var(--critical) 8%);
+  }
+
+  :where(.app-workspace) .toast.bad::before {
+    content: "!";
+    display: grid;
+    place-items: center;
+    flex-basis: 20px;
+    width: 20px;
+    height: 20px;
+    background: var(--critical);
+    box-shadow: none;
+    color: var(--wine);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  :where(.app-workspace) .toast > span { flex: 1; min-width: 0; }
+
+  :where(.app-workspace) .toast > button {
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std);
+  }
+
+  :where(.app-workspace) .toast > button:hover { background: var(--surface-3); color: var(--text-1); }
+
+  /* ---------- Skeleton ---------- */
+  :where(.app-workspace) .skeleton {
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%) 0 0 / 200% 100%;
+    color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.app-workspace) .skeleton { animation: controls-shimmer 1.4s linear infinite; }
+  }
+
+  @keyframes controls-shimmer { to { background-position: -200% 0; } }
+
+  /* ---------- Touch ---------- */
+  @media (pointer: coarse) {
+    :where(.app-workspace) :is(.button:not(.swab-method), .reception-action-btn, .text-button, input:not([type="checkbox"], [type="radio"]), select),
+    :where(.app-workspace) :is(.tabs, .intake-mode, .worksheet-types, .worksheet-type-tabs) > :is(button, a, .tab) {
+      min-height: 44px;
+    }
+
+    :where(.app-workspace) .icon-button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+
+    /* 18px box, 44px hit area. */
+    :where(.app-workspace) :is(input[type="checkbox"], input[type="radio"]):not(.result-toggle-option input, .analyst-outcome-option input, .sr-only)::after {
+      content: "";
+      position: absolute;
+      inset: -13px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* 16px stops iOS zooming into focused fields. */
+    :where(.app-workspace) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+  }
+
+  /* Reduced motion or the workspace motion switch (src/motion.ts): everything lands on its final frame.
+     !important so per-control transition shorthands cannot outrank it by specificity. */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.app-workspace) *,
+    :where(.app-workspace) *::before,
+    :where(.app-workspace) *::after,
+    :where(.app-workspace) dialog::backdrop,
+    :where(.app-workspace) select::picker(select) {
+      transition-duration: 0s !important;
+      animation: none !important;
+    }
+
+    :where(.app-workspace) :is(.button, .reception-action-btn, .text-button, .icon-button):is(:hover, :active) { transform: none; }
+  }
+
+  :where(.workspace-motion-paused) :where(.app-workspace) *,
+  :where(.workspace-motion-paused) :where(.app-workspace) *::before,
+  :where(.workspace-motion-paused) :where(.app-workspace) *::after,
+  :where(.workspace-motion-paused) :where(.app-workspace) dialog::backdrop,
+  :where(.workspace-motion-paused) :where(.app-workspace) select::picker(select) {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}
+
+/* Sticky action footers (report editor Generate DOCX, save bars) stay on screen at the foot of the route.
+   Moved from the retired operations-routes.css; no new layer rule sets these properties. */
+@layer components {
+  /* Panels clip their content but stay non-scrolling: a hidden overflow would make sticky children stick to the panel (experience.css set clip). */
+  .panel { overflow: clip; }
+  .app-workspace .route-stage > :not(.reception-home) :is(.sticky-actions, .save-bar),
+  .app-workspace .route-stage > .save-bar {
+    position: sticky;
+    bottom: 16px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-1);
+    color: var(--text-1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  }
+  .app-workspace .route-stage > :not(.reception-home) .sticky-actions > div { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 767px) {
+    .app-workspace .route-stage > :not(.reception-home) :is(.sticky-actions, .save-bar),
+    .app-workspace .route-stage > .save-bar { bottom: 10px; padding: 14px; gap: 12px; }
+    .app-workspace .route-stage > :not(.reception-home) .sticky-actions > div { width: 100%; }
+    .app-workspace .route-stage > :not(.reception-home) .sticky-actions > div > .button { flex: 1; }
+  }
+}

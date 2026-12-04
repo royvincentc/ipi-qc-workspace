@@ -1,0 +1,506 @@
+/* Route styles: intake-samples (Phase E). /new, /samples, /samples/:id. */
+@layer routes {
+  /* ---------- Intake stepper: glass strip pinned under the top bar, scrolls inside itself ---------- */
+  .app-workspace .route-stage > .intake-workflow {
+    position: sticky;
+    top: var(--topbar-h);
+    z-index: 5;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0;
+    max-width: none;
+    margin: 0 0 28px;
+    padding: 10px 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: rgba(20, 23, 16, .78);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+  }
+  .app-workspace .route-stage > .intake-workflow::-webkit-scrollbar { display: none; }
+  .app-workspace .route-stage > .intake-workflow li {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+  .app-workspace .route-stage > .intake-workflow li:not(:last-child)::after {
+    content: "";
+    width: clamp(14px, 3vw, 44px);
+    height: 1px;
+    margin: 0 12px;
+    background: var(--line-strong);
+  }
+  .app-workspace .route-stage > .intake-workflow li > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-3);
+    font: 600 11px/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .app-workspace .route-stage > .intake-workflow li strong { font-weight: 500; white-space: nowrap; }
+  .app-workspace .route-stage > .intake-workflow li.complete { color: var(--text-2); }
+  .app-workspace .route-stage > .intake-workflow li.complete > span { border-color: var(--accent); color: var(--accent); }
+  .app-workspace .route-stage > .intake-workflow li.complete::after { background: var(--accent); }
+  .app-workspace .route-stage > .intake-workflow li.active { color: var(--text-1); }
+  .app-workspace .route-stage > .intake-workflow li.active strong { font-weight: 650; }
+  .app-workspace .route-stage > .intake-workflow li.active > span {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--wine);
+    box-shadow: 0 0 0 4px rgba(255, 32, 112, .18), 0 0 14px rgba(255, 32, 112, .5);
+  }
+
+  /* ---------- Entry mode + sample-type tiles ---------- */
+  .app-workspace .route-stage > .intake-mode { margin: 0 0 18px; }
+  .app-workspace .route-stage > .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
+    gap: 12px;
+    padding-bottom: 8px;
+  }
+  .app-workspace .route-stage > .category-grid .category-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "icon code" "name name" "desc desc" "foot foot";
+    align-items: start;
+    gap: 0 12px;
+    min-height: 196px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface-1);
+    color: var(--text-1);
+    text-align: left;
+    box-shadow: none;
+    transform: none;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std), box-shadow var(--dur-fast) var(--ease-std), transform var(--dur-press) var(--ease-std);
+  }
+  .app-workspace .route-stage > .category-grid .category-card-icon {
+    grid-area: icon;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--category-color, var(--accent)) 14%, var(--bg-app));
+    color: color-mix(in srgb, var(--category-color, var(--accent)) 75%, #fff);
+  }
+  .app-workspace .route-stage > .category-grid .category-card-code {
+    grid-area: code;
+    justify-self: end;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    color: var(--text-3);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+  .app-workspace .route-stage > .category-grid .category-card h2 {
+    grid-area: name;
+    margin: 28px 0 4px;
+    font: 650 19px/1.2 var(--font-sans);
+    letter-spacing: -.01em;
+    color: var(--text-1);
+  }
+  .app-workspace .route-stage > .category-grid .category-card p {
+    grid-area: desc;
+    margin: 0;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .app-workspace .route-stage > .category-grid .category-card-foot {
+    grid-area: foot;
+    align-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 12px;
+  }
+  .app-workspace .route-stage > .category-grid .category-card-foot svg {
+    position: static;
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    color: var(--text-2);
+    transition: background-color var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std), border-color var(--dur-fast) var(--ease-std), translate var(--dur-fast) var(--ease-out);
+  }
+  .app-workspace .route-stage > .category-grid .category-card:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 7%, var(--surface-1));
+    box-shadow: 0 0 0 1px var(--accent), 0 14px 40px -18px rgba(255, 32, 112, .55);
+  }
+  .app-workspace .route-stage > .category-grid .category-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .app-workspace .route-stage > .category-grid .category-card:is(:hover, :focus-visible) .category-card-foot svg {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--wine);
+    translate: 2px 0;
+  }
+  .app-workspace .route-stage > .category-grid .category-card:is(:hover, :focus-visible) .category-card-code { border-color: rgba(255, 32, 112, .5); color: var(--accent); }
+  .app-workspace .route-stage > .category-grid .category-card:active { transform: scale(.985); }
+  .app-workspace .route-stage > .category-grid .category-card:is(:hover, :focus-visible) > svg:first-child { transform: none; }
+
+  /* ---------- Intake form + review ---------- */
+  .app-workspace .route-stage > :is(.intake-form, .intake-review) { padding: 0; overflow: clip; }
+  .app-workspace .route-stage > .intake-form > :not(.form-footer, .intake-workspace),
+  .app-workspace .route-stage > .intake-review > :not(.form-footer) { margin-inline: 28px; }
+  .app-workspace .intake-topline {
+    display: flex;
+    flex-flow: row wrap;
+    text-align: left;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .app-workspace .intake-topline > span {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--text-1);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .app-workspace .route-stage > :is(.intake-form, .intake-review) > .info {
+    margin-top: 16px;
+    padding: 0 0 0 12px;
+    border: 0;
+    border-left: 2px solid var(--sun);
+    border-radius: 0;
+    background: none;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .app-workspace .intake-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 0;
+    margin: 8px 0 0;
+  }
+  .app-workspace .intake-rows { display: grid; gap: 0; min-width: 0; padding: 0 28px 8px; }
+  .app-workspace .intake-row { padding: 8px 0 28px; border: 0; border-radius: 0; background: none; }
+  .app-workspace .intake-row + .intake-row { padding-top: 28px; border-top: 1px solid var(--line); }
+  .app-workspace .intake-row-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+  .app-workspace .intake-row-heading small {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--accent);
+    font: 600 11px/1 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .app-workspace .intake-row-heading h2 { margin: 0; font: 650 20px/1.2 var(--font-sans); letter-spacing: -.01em; }
+  .app-workspace .intake-fields-grid { gap: 18px 20px; }
+  .app-workspace .intake-context {
+    position: sticky;
+    top: calc(var(--topbar-h) + 76px);
+    align-self: start;
+    margin: 0;
+    padding: 4px 28px 24px 24px;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+  .app-workspace .intake-context h3 { margin: 0 0 12px; color: var(--text-3); font: 600 11px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .app-workspace .intake-context dl { display: grid; gap: 14px; margin: 0; }
+  .app-workspace .intake-context dl > div { padding: 0; border: 0; }
+  .app-workspace .intake-context dt { color: var(--text-3); font-size: 12px; }
+  .app-workspace .intake-context dd { margin: 2px 0 0; color: var(--text-1); font-weight: 550; }
+  .app-workspace .intake-context dd.mono { color: var(--sun); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .app-workspace .intake-context p { margin: 16px 0 0; color: var(--text-3); font-size: 12px; line-height: 1.5; }
+  .app-workspace .intake-add { margin: 0 28px 20px; }
+  .app-workspace .route-stage > :is(.intake-form, .intake-review) .error { margin: 0 28px 16px; }
+  .app-workspace .route-stage > :is(.intake-form, .intake-review) > .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+    padding: 16px 28px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-3);
+    font-size: 13px;
+  }
+
+  .app-workspace .intake-review-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .app-workspace .intake-review-heading h2 { margin: 6px 0 2px; font: 650 22px/1.2 var(--font-sans); outline: none; }
+  .app-workspace .intake-review-heading p { margin: 0; color: var(--text-2); }
+  .app-workspace .intake-destination { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block: 16px; color: var(--text-2); font-size: 13px; }
+  .app-workspace .intake-destination strong { color: var(--text-3); font: 600 11px/1.6 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .app-workspace .intake-review-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 18px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    transform: none;
+  }
+  .app-workspace .intake-review-identity { display: grid; gap: 2px; min-width: 0; }
+  .app-workspace .intake-review-identity span { color: var(--text-3); font-size: 13px; }
+  .app-workspace .intake-review-ml small { display: block; color: var(--text-3); font-size: 11px; }
+  .app-workspace .intake-review-ml code {
+    color: var(--sun);
+    font: 600 18px/1.3 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    background: none;
+    padding: 0;
+  }
+  .app-workspace .intake-review-error,
+  .app-workspace .intake-review-fields { grid-column: 1 / -1; margin: 0; }
+
+  /* ---------- Samples register ---------- */
+  .app-workspace .route-stage > .samples-register { padding: 0; overflow: clip; }
+  .app-workspace .samples-register > .filters:not(.secondary-filters) {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.8fr) repeat(3, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 18px 20px 12px;
+    border: 0;
+    background: none;
+  }
+  .app-workspace .samples-register > .filters > :is(.search, select) { width: 100%; min-width: 0; margin: 0; }
+  .app-workspace .samples-register > .secondary-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 14px;
+    margin: 0;
+    padding: 0 20px 18px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+  }
+  .app-workspace .samples-register > .secondary-filters label.field { flex: 0 0 170px; width: auto; margin: 0; }
+  .app-workspace .samples-register > .secondary-filters details { position: relative; }
+  .app-workspace .samples-register > .secondary-filters details[open] > :not(summary) { margin-top: 6px; }
+  .app-workspace .samples-register > .secondary-filters .text-button { margin-left: auto; min-height: 40px; }
+  .app-workspace .samples-register .table-scroll { margin: 0; border: 0; border-radius: 0; }
+  .app-workspace .samples-register .data-table td { padding-block: 12px; vertical-align: middle; }
+  .app-workspace .samples-register .data-table td:first-child > a { display: inline-grid; gap: 3px; color: var(--text-1); text-decoration: none; }
+  .app-workspace .samples-register .data-table td:first-child > a br { display: none; }
+  .app-workspace .samples-register .data-table td:first-child > a:hover strong { color: var(--accent); }
+  .app-workspace .samples-register .data-table td:first-child small.mono { color: var(--text-3); font-size: 12px; }
+  .app-workspace .samples-register .data-table td:first-child .badge { margin-top: 6px; }
+  .app-workspace .samples-register .data-table td:nth-child(n+2):not(:last-child) { color: var(--text-2); }
+  .app-workspace .samples-register .data-table td:nth-child(3),
+  .app-workspace .samples-register .data-table td:nth-child(4) { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .app-workspace .samples-register .data-table td:last-child { width: 48px; text-align: right; }
+  .app-workspace .samples-register .pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 14px 20px;
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
+    font-size: 13px;
+  }
+  .app-workspace .samples-register .pagination > span { margin-right: auto; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Sample detail: Attio-style attribute column + activity ---------- */
+  .app-workspace .route-stage > .back { display: inline-flex; margin-bottom: 12px; color: var(--text-2); font-size: 13px; text-decoration: none; }
+  .app-workspace .route-stage > .back:hover { color: var(--accent); }
+  .app-workspace .route-stage > .sample-detail {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .app-workspace .sample-attributes {
+    position: sticky;
+    top: calc(var(--topbar-h) + 20px);
+    display: grid;
+    gap: 0;
+    padding: 0;
+    max-height: calc(100dvh - var(--topbar-h) - 40px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .app-workspace .sample-attributes > section { padding: 20px 22px; }
+  .app-workspace .sample-attributes > section + section { border-top: 1px solid var(--line); }
+  .app-workspace .sample-attributes h2,
+  .app-workspace .sample-activity h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: var(--text-3);
+    font: 600 11px/1 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .app-workspace .sample-activity h2 small {
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .app-workspace .sample-attributes > section > p { margin: -4px 0 10px; color: var(--text-1); font-weight: 550; }
+  .app-workspace .sample-attributes .details { display: grid; gap: 0; margin: 0; }
+  .app-workspace .sample-attributes .details > div {
+    display: grid;
+    grid-template-columns: minmax(96px, 40%) minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    padding: 8px 0;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .app-workspace .sample-attributes .details > div:last-child { border-bottom: 0; }
+  .app-workspace .sample-attributes .details dt { color: var(--text-3); font-size: 12.5px; }
+  .app-workspace .sample-attributes .details dd { margin: 0; min-width: 0; color: var(--text-1); font-size: 13.5px; text-align: left; overflow-wrap: anywhere; }
+  .app-workspace .sample-attributes > section:first-child .details > div:nth-child(-n+3) dd { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .app-workspace .sample-attributes > section:first-child .details > div:first-child dd { color: var(--sun); font-weight: 600; }
+  .app-workspace .sample-attributes .button { margin-top: 12px; }
+
+  .app-workspace .sample-activity { display: grid; gap: 36px; min-width: 0; }
+  .app-workspace .sample-activity > section { min-width: 0; }
+  .app-workspace .sample-activity .draft-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface-1);
+    color: var(--text-1);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-std), background-color var(--dur-fast) var(--ease-std);
+  }
+  .app-workspace .sample-activity .draft-link + .draft-link { margin-top: 8px; }
+  .app-workspace .sample-activity .draft-link > svg:first-child { color: var(--accent); }
+  .app-workspace .sample-activity .draft-link small { color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .app-workspace .sample-activity .draft-link:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface-1)); }
+  .app-workspace .sample-activity-empty {
+    margin: 0;
+    padding: 18px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-control);
+    color: var(--text-3);
+  }
+  .app-workspace .sample-timeline { position: relative; display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .app-workspace .sample-timeline li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 0 0 18px 26px;
+  }
+  .app-workspace .sample-timeline li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg-app);
+  }
+  .app-workspace .sample-timeline li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 18px;
+    bottom: 2px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .app-workspace .sample-timeline time { color: var(--text-3); font: 12px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .app-workspace .sample-timeline span { color: var(--text-1); }
+
+  /* ---------- Tablet / phone ---------- */
+  @media (max-width: 1023px) {
+    .app-workspace .samples-register > .filters:not(.secondary-filters) { grid-template-columns: 1fr 1fr; }
+    .app-workspace .samples-register > .filters:not(.secondary-filters) > .search { grid-column: 1 / -1; }
+    .app-workspace .intake-workspace { grid-template-columns: 1fr; }
+    .app-workspace .intake-context { position: static; margin: 0 28px 20px; padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+    .app-workspace .route-stage > .sample-detail { grid-template-columns: 1fr; gap: 28px; }
+    .app-workspace .sample-attributes { position: static; max-height: none; overflow: visible; }
+  }
+  @media (max-width: 767px) {
+    /* Room for the floating assistant above the dock. */
+    .app-workspace .route-stage > :is(.intake-form, .intake-review, .samples-register, .sample-detail, .category-grid) { margin-bottom: 72px; }
+    .app-workspace .route-stage > .intake-workflow { margin: 0 -16px 20px; padding: 10px 16px; border-radius: 0; border-inline: 0; }
+    .app-workspace .route-stage > .category-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .app-workspace .route-stage > .category-grid .category-card { min-height: 0; padding: 14px; gap: 0 8px; border-radius: 16px; }
+    .app-workspace .route-stage > .category-grid .category-card-icon { width: 40px; height: 40px; border-radius: 12px; }
+    .app-workspace .route-stage > .category-grid .category-card h2 { margin-top: 16px; font-size: 16px; }
+    .app-workspace .route-stage > .category-grid .category-card p { font-size: 12px; }
+    .app-workspace .route-stage > .category-grid .category-card-foot { margin-top: 12px; padding-top: 10px; font-size: 10.5px; }
+    .app-workspace .route-stage > .category-grid .category-card-foot svg { width: 24px; height: 24px; padding: 4px; }
+    .app-workspace .route-stage > .intake-form > :not(.form-footer, .intake-workspace),
+    .app-workspace .route-stage > .intake-review > :not(.form-footer) { margin-inline: 16px; }
+    .app-workspace .intake-rows { padding: 0 16px 8px; }
+    .app-workspace .intake-context, .app-workspace .intake-add { margin-inline: 16px; }
+    .app-workspace .route-stage > :is(.intake-form, .intake-review) .error { margin-inline: 16px; }
+    .app-workspace .route-stage > :is(.intake-form, .intake-review) > .form-footer { flex-direction: column; align-items: stretch; padding: 16px; }
+    .app-workspace .route-stage > :is(.intake-form, .intake-review) > .form-footer .button { width: 100%; }
+    .app-workspace .intake-review-row { grid-template-columns: 1fr auto; }
+    .app-workspace .intake-review-ml { grid-column: 1 / -1; grid-row: 2; }
+    .app-workspace .samples-register > .filters:not(.secondary-filters) { grid-template-columns: 1fr; padding: 14px 14px 10px; }
+    .app-workspace .samples-register > .secondary-filters { padding: 0 14px 14px; }
+    .app-workspace .samples-register > .secondary-filters label.field { flex: 1 1 calc(50% - 7px); min-width: 0; }
+    .app-workspace .samples-register > .secondary-filters label.field input { min-width: 0; width: 100%; }
+    /* Phone: each row becomes a compact record; thead stays for assistive tech only. */
+    .app-workspace .samples-register .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .app-workspace .samples-register .data-table { display: block; width: 100%; min-width: 0; }
+    .app-workspace .samples-register .data-table tbody { display: block; }
+    .app-workspace .samples-register .data-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 14px; border-bottom: 1px solid var(--line); }
+    .app-workspace .samples-register .data-table tbody tr:last-child { border-bottom: 0; }
+    .app-workspace .samples-register .data-table tbody td { display: block; padding: 0; border: 0; }
+    .app-workspace .samples-register .data-table tbody td:first-child { flex: 1 1 calc(100% - 52px); min-width: 0; }
+    .app-workspace .samples-register .data-table tbody td:last-child { flex: 0 0 40px; width: 40px; }
+    .app-workspace .samples-register .data-table tbody td:not(:first-child, :last-child) { order: 2; font-size: 12.5px; }
+    .app-workspace .samples-register > .secondary-filters .text-button { margin-left: 0; }
+    .app-workspace .samples-register .pagination { flex-wrap: wrap; padding: 12px 14px; }
+    .app-workspace .samples-register .pagination > span { flex: 1 0 100%; }
+    .app-workspace .sample-attributes > section { padding: 16px; }
+    .app-workspace .sample-activity .draft-link { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .app-workspace .sample-activity .draft-link small { grid-column: 2; grid-row: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-workspace .route-stage > .category-grid .category-card,
+    .app-workspace .route-stage > .category-grid .category-card-foot svg { transition-duration: 1ms; }
+    .app-workspace .route-stage > .category-grid .category-card:active { transform: none; }
+    .app-workspace .route-stage > .category-grid .category-card:is(:hover, :focus-visible) .category-card-foot svg { translate: none; }
+  }
+}
