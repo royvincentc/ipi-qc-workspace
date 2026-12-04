@@ -115,4 +115,29 @@
     --glass-stroke: var(--surface-3);
     --agar-fill: var(--accent-soft);
   }
+
+  /* Spacing, transition and sidebar tokens moved from the retired styles.css; the compact density override follows it. */
+  :root {
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-spring: 300ms cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    --sidebar-expanded: 220px;
+    --sidebar-collapsed: 68px;
+  }
+  :root[data-density="compact"] {
+    --space-3: 9px;
+    --space-4: 12px;
+    --space-5: 16px;
+    --space-6: 20px;
+    --space-8: 26px;
+  }
 }
