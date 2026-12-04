@@ -1,4 +1,65 @@
 @layer base {
+  /* Carried over from the retired operations.css: rules that match the markup on the routes. Placed first in this layer, so every base, component, shell and route rule still wins, as it did in the lowest legacy layer. */
+
+  .app.app-workspace { background:var(--bg-app); min-height:100dvh; }
+  .app.app-workspace .main-wrapper,.app.app-workspace .main-wrapper.collapsed { margin-left:0; width:100%; }
+  /* Global reduced-motion switch that operations.css carried (important, so it still beats motion set by later layers). */
+  @media (prefers-reduced-motion: reduce) {
+    .app.app-workspace *, .login-screen * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  .app.app-workspace .selection-layer,.app.app-workspace .rail-selection { display:none; }
+  .app.app-workspace .demo-banner { margin:0!important; padding:6px 30px!important; background:transparent!important; color:var(--text-secondary); border:0; text-align:right!important; font-size:11px!important; min-height:28px; }
+  @media (max-width:767px) { .app.app-workspace .demo-banner { padding:5px 16px!important; text-align:left!important; font-size:10px!important; } }
+  .app.app-workspace .workspace-content { width:100%; display:block; box-sizing:border-box; margin:0 auto; max-width:1720px; padding:16px 30px 60px 100px; }
+  .app.app-workspace .route-stage { min-width:0; width:100%; }
+  .app.app-workspace .reception-home { max-width:none; gap:0; }
+  .app.app-workspace .reception-heading { margin:0 0 23px; padding:0; min-height:0; align-items:flex-end; }
+  .app.app-workspace .reception-heading h1 { font-size:29px; letter-spacing:-.9px; font-weight:650; line-height:1.2; }
+  .app.app-workspace .reception-meta-strip { margin-top:9px; gap:12px; font-size:12px; }
+  .app.app-workspace .reception-meta-item:last-child { color:var(--text-secondary); }
+  .app.app-workspace .reception-actions .reception-action-btn { border-radius:23px; height:39px; padding:0 15px; background:var(--bg-surface); border:1px solid var(--border); box-shadow:none; }
+  .operations-overview { display:grid; grid-template-columns:minmax(0,2.25fr) minmax(250px,1fr); gap:18px; align-items:stretch; margin-bottom:18px; }
+  .app.app-workspace .reception-chart-panel { margin:0; padding:24px 24px 14px; border:1px solid var(--border); border-radius:20px; background:var(--bg-surface); box-shadow:none; min-width:0; }
+  .app.app-workspace .reception-chart-header-row { gap:10px; margin-bottom:12px; }
+  .app.app-workspace .reception-month { margin:0; border-radius:20px; height:32px; background:var(--bg-elevated); border:0; font-size:12px; }
+  .app.app-workspace .reception-month span { min-width:95px; }
+  .app.app-workspace .reception-legend { gap:2px; }
+  .app.app-workspace .reception-legend button { padding:4px 6px; min-height:28px; border-radius:6px; font-size:10px; }
+  .app.app-workspace .reception-legend button b { display:none; }
+  .app.app-workspace .reception-chart { height:224px; min-height:0; }
+  .app.app-workspace .reception-chart-plot { min-width:530px; }
+  .app.app-workspace .reception-chart-help { border-top:1px solid var(--border-subtle); margin:3px 0 0; padding:10px 0 0; color:var(--text-secondary); font-size:11px; }
+  .operations-breakdown { padding:23px; background:var(--bg-surface); border:1px solid var(--border); border-radius:20px; min-width:0; }
+  .operations-panel-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .operations-panel-heading h2 { font-size:18px; letter-spacing:-.3px; margin:0; font-weight:600; }
+  .operations-mix-total { display:flex; align-items:baseline; gap:9px; margin:20px 0 17px; }
+  .operations-mix-total strong { font-size:36px; font-weight:600; line-height:1; }
+  .operations-mix-total span { font-size:12px; color:var(--text-secondary); }
+  .operations-mix-bars { display:flex; height:22px; border-radius:6px; overflow:hidden; gap:3px; background:var(--bg-elevated); margin-bottom:13px; }
+  .operations-mix-list { display:grid; }
+  .operations-mix-list button { display:flex; align-items:center; gap:9px; padding:7px 2px; width:100%; background:transparent; border:0; border-bottom:1px solid var(--border-subtle); text-align:left; color:var(--text-primary); font-size:12px; cursor:pointer; }
+  .operations-mix-list i { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .operations-mix-list span { flex:1; }
+  .operations-mix-list strong { font-variant-numeric:tabular-nums; font-weight:600; }
+  .operations-mix-list svg { color:var(--text-secondary); margin-left:9px; }
+  .operations-text-link { display:flex; align-items:center; justify-content:space-between; margin-top:18px; font-size:12px; color:var(--text-primary); font-weight:600; }
+  .app.app-workspace .reception-log { border:1px solid var(--border); border-radius:20px; padding:22px 24px 0; background:var(--bg-surface); box-shadow:none; }
+  .app.app-workspace .reception-log-heading { margin-bottom:16px; }
+  .app.app-workspace .reception-log-title h2 { font-size:21px; font-weight:600; letter-spacing:-.4px; }
+  .app.app-workspace .reception-search { border:1px solid var(--border); background:transparent; border-radius:22px; box-shadow:none; }
+  .app.app-workspace .reception-filter-button { border-radius:50%; box-shadow:none; background:var(--bg-elevated); border:0; }
+  .app.app-workspace .reception-categories { gap:4px; border-bottom:1px solid var(--border-subtle); padding-bottom:13px; }
+  .app.app-workspace .reception-categories button { border:0; border-radius:20px; background:transparent; min-height:32px; padding:7px 13px; font-size:12px; box-shadow:none; }
+  .app.app-workspace .reception-categories button[aria-pressed="true"] { background:var(--text-primary); color:var(--bg-surface); box-shadow:none; }
+  .app.app-workspace .reception-table { font-size:13px; }
+  .app.app-workspace .reception-table thead th { background:transparent; font-size:11px; color:var(--text-secondary); text-transform:none; letter-spacing:0; padding:12px 14px; border-bottom:1px solid var(--border); }
+  .app.app-workspace .reception-log-footer { padding:16px 0; font-size:11px; }
+  .app.app-workspace .route-stage { animation:operations-enter 360ms ease-out both; }
+  .app.app-workspace :is(.operations-overview,.operations-summary,.reception-log) { animation:operations-enter 360ms ease-out both; }
+  .app.app-workspace .reception-log { animation-delay:100ms; }
+  .app.app-workspace :is(.reception-glass,.operations-stat,.operations-breakdown,.topbar,.panel,.settings-content) { transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease; }
+  .workspace-arrival-content { display:contents; }
+
   /* Carried over from the retired laboratory.css. Placed first in this layer so every later layer rule and every base rule still wins, as it did when that sheet sat in the lowest layer. */
 
   .skip-to-content { position:fixed; z-index:1000; top:8px; left:110px; padding:12px 20px; border-radius:12px; background:var(--accent-action); color:#20241b; transform:translateY(-150%); }
