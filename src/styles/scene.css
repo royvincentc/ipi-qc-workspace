@@ -65,6 +65,9 @@
   .login-connecting { position: relative; isolation: isolate; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; padding: 0; background: var(--bg-app); color: var(--text-1); }
   .login-connecting > .culture-loading { position: relative; z-index: 1; min-height: 0; width: auto; background: transparent; }
   .login-connecting > .culture-loading > span { color: var(--text-1); font-size: 15px; }
+  /* Carried from the retired login-refined.css: gap and the status line, which this sheet does not set. */
+  .login-connecting { gap: 20px; }
+  :root .login-connecting > p { margin: 0; padding: 0; background: none; color: #d9ddce; font-size: 15px; }
 
   /* Arrival: a fixed canvas covers then dissolves; the workspace underneath stays inert until it is gone. */
   .login-arrival { position: fixed; inset: 0; z-index: 1000; isolation: isolate; }

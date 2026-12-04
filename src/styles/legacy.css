@@ -1,6 +1,5 @@
 /* Pre-Nocturne sheets in their effective load order (LoginFilm imported login-refined first;
    culture-shift and collaboration loaded with their lazy routes). Shrinks per phase until deleted. */
-@import "../login-refined.css" layer(legacy);
 @import "../styles.css" layer(legacy);
 @import "../culture-shift.css" layer(legacy);
 @import "../collaboration.css" layer(legacy);
