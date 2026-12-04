@@ -217,7 +217,11 @@
   .floating-composer .floating-send { flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 13px; }
 
   /* ---------- Floating trigger ---------- */
+  /* One placement for every route: fixed bottom-right, lifted above the phone dock and above a report editor's
+     sticky action footer. Phones park it in the top bar (below), so it never sits on the dock or the form fields. */
   .app.app-workspace .lab-pet.miss-minutes {
+    position: fixed;
+    z-index: 95;
     right: 24px;
     bottom: 24px;
     width: 56px;
@@ -233,6 +237,7 @@
   .app.app-workspace .lab-pet.miss-minutes:hover { border-color: var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 3px var(--accent-soft), 0 14px 36px rgba(0, 0, 0, .5); }
   .app.app-workspace .lab-pet.miss-minutes .miss-minutes-avatar { width: 40px; height: 40px; }
   .lab-pet .pet-online-dot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border: 2px solid var(--bg-app); border-radius: 50%; background: var(--success); }
+  .app.app-workspace:has(.sticky-actions) .lab-pet.miss-minutes { bottom: 104px; }
 
   /* ---------- Drawer: glass panel bottom-right on desktop ---------- */
   .app-workspace dialog.workspace-dialog.assistant-drawer {

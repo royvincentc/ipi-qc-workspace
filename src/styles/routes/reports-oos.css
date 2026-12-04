@@ -290,7 +290,6 @@
   .reports-editor .sticky-actions .button { min-height: 44px; padding-inline: 18px; }
   .reports-editor .sticky-actions .button.primary { padding-inline: 22px; }
   /* The floating assistant would sit on the footer's primary action. */
-  .app-workspace:has(.reports-editor .sticky-actions) .lab-pet.miss-minutes { bottom: calc(var(--dock-space, 0px) + 96px); }
 
   /* Generation progress and generated output */
   .reports-workbench .report-progress { margin: 20px 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-1); scroll-margin-top: calc(var(--topbar-h, 64px) + 16px); }
@@ -417,7 +416,6 @@
     .reports-editor .sticky-actions > span { font-size: 12px; padding-left: 4px; }
     .reports-editor .sticky-actions > div { flex: 1 1 100%; flex-wrap: nowrap; }
     .reports-editor .sticky-actions .button { flex: 1; padding-inline: 10px; }
-    .app-workspace:has(.reports-editor .sticky-actions) .lab-pet.miss-minutes { display: none; }
 
     .report-confirmation .form-footer { flex-wrap: wrap; }
     .report-confirmation .form-footer .button { flex: 1; }
