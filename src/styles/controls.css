@@ -1231,3 +1231,35 @@
     animation: none !important;
   }
 }
+
+/* Sticky action footers (report editor Generate DOCX, save bars) stay on screen at the foot of the route.
+   Moved from the retired operations-routes.css; no new layer rule sets these properties. */
+@layer components {
+  /* Panels clip their content but stay non-scrolling: a hidden overflow would make sticky children stick to the panel (experience.css set clip). */
+  .panel { overflow: clip; }
+  .app-workspace .route-stage > :not(.reception-home) :is(.sticky-actions, .save-bar),
+  .app-workspace .route-stage > .save-bar {
+    position: sticky;
+    bottom: 16px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-1);
+    color: var(--text-1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+  }
+  .app-workspace .route-stage > :not(.reception-home) .sticky-actions > div { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 767px) {
+    .app-workspace .route-stage > :not(.reception-home) :is(.sticky-actions, .save-bar),
+    .app-workspace .route-stage > .save-bar { bottom: 10px; padding: 14px; gap: 12px; }
+    .app-workspace .route-stage > :not(.reception-home) .sticky-actions > div { width: 100%; }
+    .app-workspace .route-stage > :not(.reception-home) .sticky-actions > div > .button { flex: 1; }
+  }
+}
