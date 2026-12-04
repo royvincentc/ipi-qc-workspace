@@ -939,7 +939,7 @@
 
   /* ---------- Tables ---------- */
   /* The worksheet keeps its own frozen-column table until its route task. */
-  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) {
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -947,7 +947,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) thead th {
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) thead th {
     position: sticky;
     top: 0;
     z-index: 1;
@@ -964,7 +964,7 @@
     white-space: nowrap;
   }
 
-  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) td {
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) td {
     padding: 12px 16px; /* 20px line + padding = 44px row; no fixed height, phone card layouts turn cells into blocks */
     border-bottom: 1px solid var(--line);
     background: transparent;
@@ -972,19 +972,19 @@
     vertical-align: middle;
   }
 
-  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) tbody tr:last-child td { border-bottom: 0; }
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) tbody tr:last-child td { border-bottom: 0; }
 
-  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) tbody tr {
+  :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) tbody tr {
     transition: background-color var(--dur-fast) var(--ease-std);
   }
 
   @media (hover: hover) {
-    :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table):not(.worksheet-table) tbody tr:hover {
+    :where(.app-workspace) :is(.data-table, .reception-table, .route-stage table) tbody tr:hover {
       background: rgba(39, 44, 32, .4);
     }
   }
 
-  :where(.app-workspace) :is(.data-table, .reception-table, table):not(.worksheet-table).compact :is(td, th) { padding-block: 8px; }
+  :where(.app-workspace) :is(.data-table, .reception-table, table).compact :is(td, th) { padding-block: 8px; }
 
   :where(.app-workspace) :is(.mono, .reception-id, td code) {
     font-family: var(--font-mono);
