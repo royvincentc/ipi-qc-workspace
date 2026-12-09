@@ -129,6 +129,13 @@ test('detected open plate is a third session output and can be toggled off witho
  const without=resolve({profileId:selected.id,includeOpenPlate:false},[selected]);
  assert.deepEqual(without.pairedOutputs.map((o:any)=>o.method),['accupoint','spc-my']);
 });
+test('an open plate pattern with a different area type still joins the surface session',()=>{
+ const selected=profile('surface-only',['Stainless Drum 3']);selected.areaType='Filling Tank';
+ const air=profile('air-only',['Stainless Drum 3']);air.areaType='Filling';
+ air.outputs=[{...air.outputs[1],id:'open-plate',name:'Open plate',mode:'open-plate',instances:[{...row,location:'Area 1 - Near Door',unit:'cfu/plate',criterion:'Not more than 100 cfu/plate'}]}];
+ const setup=resolve({profileId:selected.id},[selected,air]);
+ assert.deepEqual(setup.pairedOutputs.map((o:any)=>o.name),['ACCUPOINT','SPCMY','Envi Open Plate']);
+});
 test('scanned SPC and MY rows on different numbered drums form one equipment panel without losing the four points',()=>{
  const selected=profile('split-rows',['Stainless Drum 1','Stainless Drum 2','Stainless Drum 3','Stainless Drum 4']);
  selected.outputs[1].instances=selected.outputs[1].instances.filter(r=>r.test===(['Stainless Drum 1','Stainless Drum 2'].includes(r.location)?'SPC':'MY'));

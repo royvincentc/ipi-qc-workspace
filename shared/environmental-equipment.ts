@@ -104,7 +104,10 @@ export function resolveEnvironmentalEquipment(sample:Sample,productId:string,pro
  });
  base.equipment={revision,profileId:selection.profileId,items};
  const selectedAir=selectedProfile?.outputs.filter(o=>o.mode==='open-plate')||[];
- const airChoices=(selectedAir.length?selectedAir.map(output=>({profile:selectedProfile!,output})):applicable.filter(p=>contextMatches(p)&&(!selectedProfile||environmentalKey(p.areaType||'')===environmentalKey(selectedProfile.areaType||''))).flatMap(profile=>profile.outputs.filter(o=>o.mode==='open-plate').map(output=>({profile,output}))));
+ const areaAir=applicable.filter(contextMatches).flatMap(profile=>profile.outputs.filter(o=>o.mode==='open-plate').map(output=>({profile,output})));
+ const sameTypeAir=areaAir.filter(({profile})=>!selectedProfile||environmentalKey(profile.areaType||'')===environmentalKey(selectedProfile.areaType||''));
+ // Open plate samples the room, not an equipment set: fall back to the area's pattern when no area type matches.
+ const airChoices=selectedAir.length?selectedAir.map(output=>({profile:selectedProfile!,output})):sameTypeAir.length?sameTypeAir:areaAir;
  const air=airChoices[0],includeAir=selection.includeOpenPlate!==false&&Boolean(air);
  const airIssue=airChoices.length>1?'Multiple approved open plate patterns apply. Select a pattern with the required open plate output.':air?(environmentalTemplateIssue(templates.find(t=>t.id===air.output.templateId),air.output.instances,sample.category)|| (templates.find(t=>t.id===air.output.templateId)?.revision!==air.output.templateRevision?'The open plate template revision changed.':undefined)):undefined;
  if(air)base.openPlate={included:includeAir,issue:airIssue};
