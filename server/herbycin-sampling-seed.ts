@@ -40,7 +40,15 @@ export async function seedHerbycinSamplingPatterns(){
   for(const previous of profiles.filter(p=>p.active&&p.productId===product.id&&p.approvedBy===actor&&!p.previousId&&p.evidenceIds.includes(reference.id)&&!sets.some(set=>set.equipmentSet===p.equipmentSet))){
    await retireEnvironmentalProfile(previous.id,previous.revision,actor);previous.active=false;result.retired.push(previous.name);
   }
-  for(const set of sets){
+  for(const raw of sets){const set={...raw,locations:[...raw.locations] as string[]};
+  // Re-publish an owner-seeded pattern whose location sequence no longer matches the standard sequence.
+  const stale=profiles.find(p=>p.active&&p.productId===product.id&&p.equipmentSet===set.equipmentSet&&p.approvedBy===actor&&p.evidenceIds.includes(reference.id)&&p.outputs.some(o=>[...new Set(o.instances.map(i=>i.location))].join('|')!==set.locations.join('|')&&[...new Set(o.instances.map(i=>i.location))].every(l=>set.locations.includes(l!))));
+  if(stale){
+   const rank=(l?:string)=>set.locations.indexOf(l!);
+   const outputs=stale.outputs.map(o=>{const tests=[...new Set(o.instances.map(i=>i.test))];return {...o,instances:[...o.instances].sort((a,b)=>tests.indexOf(a.test)-tests.indexOf(b.test)||rank(a.location)-rank(b.location))};});
+   try{const {id:_i,revision,active:_a,approvedBy:_b,approvedAt:_c,previousId:_p,...input}=stale;const published=await publishEnvironmentalProfile({...input,outputs},actor,stale.id,revision);stale.active=false;profiles.push(published);result.published.push(`${published.name} (location sequence updated)`);}catch(error){result.held.push(`${stale.name}: ${(error as Error).message}`);}
+   continue;
+  }
   // Replace only patterns retired by the old automatic scope; preserve manual retirement and revisions.
   if(profiles.some(p=>p.productId===product.id&&p.equipmentSet===set.equipmentSet&&p.evidenceIds.includes(reference.id)&&(p.active||p.approvedBy!==actor||p.previousId||!autoRetired.has(p.id))))continue;
   const layouts=templates.filter(t=>t.category===product.category&&t.family==='environmental-grouped-5c'&&t.active!==false&&t.verified);

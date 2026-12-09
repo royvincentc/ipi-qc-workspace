@@ -43,10 +43,10 @@ export const HERBYCIN_PATTERN_SETS=[
    "Mixing Tank 1 Surface",
    "Steam Kettle Surface 1",
    "Steam Kettle Port 1",
-   "Steam Kettle Surface 2",
-   "Steam Kettle Port 2",
    "Extraction Machine Surface",
-   "Extraction Machine Port"
+   "Extraction Machine Port",
+   "Steam Kettle Surface 2",
+   "Steam Kettle Port 2"
   ]
  },
  {

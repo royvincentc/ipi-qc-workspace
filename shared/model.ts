@@ -111,8 +111,11 @@ export function isSwabNotApplicable(d:Pick<Draft,'sample'|'environmentalSnapshot
  return r.state==='not_tested'&&r.reason==='N/A'&&canMarkSwabNotApplicable(d,r);
 }
 export function zeroCountResult(test:Criterion){return `0 ${test.unit||'cfu/mL'}`;}
+/** TNTC is a complete count result: no number, no unit suffix. */
+export const isTntc=(value:string)=>/^\s*(?:TNTC|too\s+numerous\s+to\s+count)\s*$/i.test(value);
 export function resultDisplayValue(test:Criterion,r:Result,category?:string,surfaceSpcMy=false){
  const value=r.value.trim();
+ if(test.type==='numeric'&&isTntc(value))return 'TNTC';
  if(test.test==='SPC'||test.test==='MY'){
   const zero=value.match(/^0+(?:\.0+)?\s*(.*)$/);
   const unit=(text:string)=>text.toLowerCase().replace(/\s+/g,'');
@@ -135,7 +138,8 @@ export function resultIssues(d:Draft):string[]{
   const unchangedSourceValue=r.sourceValue!==undefined&&r.value===r.sourceValue;
   if(!unchangedSourceValue){
   if(r.unit!==t.unit) issues.push(`${label}: unit must be ${t.unit}`);
-  if(t.type==='numeric'&&fixedResultLimit(t)){if(r.qualifier==='Nmt'&&r.value.trim()) issues.push(`${label}: fixed limit results do not need a value`);else if(r.qualifier!=='Nmt'&&(!/^\d+(\.\d+)?$/.test(r.value.trim())||!Number.isFinite(Number(r.value)))) issues.push(`${label}: enter a non-negative number`);}
+  if(t.type==='numeric'&&isTntc(r.value)){/* TNTC is a valid count result */}
+  else if(t.type==='numeric'&&fixedResultLimit(t)){if(r.qualifier==='Nmt'&&r.value.trim()) issues.push(`${label}: fixed limit results do not need a value`);else if(r.qualifier!=='Nmt'&&(!/^\d+(\.\d+)?$/.test(r.value.trim())||!Number.isFinite(Number(r.value)))) issues.push(`${label}: enter a non-negative number`);}
    else if(t.type==='numeric'&&(!/^\d+(\.\d+)?$/.test(r.value)||!Number.isFinite(Number(r.value)))) issues.push(`${label}: enter a non-negative number`);
    if(t.type==='finding'&&!['Positive','Negative'].includes(r.value)) issues.push(`${label}: choose Positive or Negative`);
   }
