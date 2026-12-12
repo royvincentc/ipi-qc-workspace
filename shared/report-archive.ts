@@ -1,3 +1,13 @@
+import {analystAbbreviation} from './oos.js';
+// '' for sample types that keep the default report name.
+export function routineReportName(s:{batch?:string;name?:string;suffix:string;fill:string;category:string;ml:string;analyst:string}){
+ if(!['SFG','FG','RM','ST','MIS'].includes(s.category))return '';
+ const [suffix,fill]=[s.suffix,s.fill].map(v=>/^(n\/?a|-+)?$/i.test(v.trim())?'':v.trim().replace(/^\((.*)\)$/,'$1'));
+ // Full names become initials; single words are already initials or a nickname.
+ const analyst=s.analyst.split('/').map(n=>n.trim()).filter(Boolean).map(n=>/\s/.test(n)?analystAbbreviation(n):n).join(', ');
+ // Windows forbids ':' in file names, so this is the look-alike U+A789.
+ return [`${s.batch||'Unknown'} - ${s.name||'Unknown'}`,suffix||fill?'-':'',suffix&&`(${suffix})`,fill,`(${s.category})`,'꞉',s.ml,analyst].filter(Boolean).join(' ').replace(/[<>:"/\\|?*]+/g,'_').replace(/\s+/g,' ')+'.docx';
+}
 const folders:Record<string,string>={SFG:'SFG',FG:'FG',ST:'STAB',STAB:'STAB',MIS:'MISC',MISC:'MISC',EM:'ENVI',ENVI:'ENVI',RM:'RM',WS:'WATER'};
 export function reportArchiveAnalyst(file:{reportAnalyst?:string},pinned?:{fields?:Record<string,string>;sample?:{fields?:Record<string,string>};resultSource?:{analyst?:string}}){
  const analyst=[file.reportAnalyst,pinned?.fields?.analyst,pinned?.fields?.micAnalyst,pinned?.sample?.fields?.analyzedBy,pinned?.sample?.fields?.analyst,pinned?.resultSource?.analyst].find(value=>typeof value==='string'&&value.trim());
