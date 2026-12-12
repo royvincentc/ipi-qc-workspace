@@ -25,7 +25,7 @@ test('archive uses the generated Analyzed by value rather than the uploader acco
 
 test('routine report names follow the lab format',()=>{
  const base={batch:'EYK13',name:'Liniment',suffix:'Mint',fill:'120 mL',category:'FG',ml:'ML-FG-26-0001',analyst:'Ahrianne B. Canoy'};
- assert.equal(routineReportName(base),'EYK13 - Liniment - (Mint) 120 mL (FG) ꞉ ML-FG-26-0001 AFC.docx');
- assert.equal(routineReportName({...base,suffix:'N/A',fill:'',analyst:'JCB  /  James Bryle A. Goloran'}),'EYK13 - Liniment (FG) ꞉ ML-FG-26-0001 JCB, JBG.docx');
+ assert.equal(routineReportName(base),'EYK13 - Liniment - (Mint) 120 mL (FG) ꞉ ML-FG-26-0001 (AFC).docx');
+ assert.equal(routineReportName({...base,suffix:'N/A',fill:'',analyst:'JCB  /  James Bryle A. Goloran'}),'EYK13 - Liniment (FG) ꞉ ML-FG-26-0001 (JCB, JBG).docx');
  assert.equal(routineReportName({...base,category:'WS'}),'');
 });
