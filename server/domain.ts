@@ -32,15 +32,11 @@ export const mappings:Record<Category,Mapping>={
 export interface Sheet {id:number;name:string;rows:unknown[][];merges:string[];rowCount:number}
 export function monthOf(name:string){const m=name.match(/^(January|February|March|April|May|June|July|August|September|October|November|December)\s*(?:\(ENVI\))?\s+(\d{4})$/i);return m?{month:['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(m[1].toLowerCase())+1,year:Number(m[2])}:null;}
 export function currentMonth(now:Date,zone:string){const parts=new Intl.DateTimeFormat('en',{timeZone:zone,month:'numeric',year:'numeric'}).formatToParts(now);return {month:Number(parts.find(p=>p.type==='month')!.value),year:Number(parts.find(p=>p.type==='year')!.value)};}
+// The historical logbooks use both "Received" and the misspellings "Recieved"/"Recieve" (for example,
+// "RECIEVED BY"), and later Raw Material tabs rename "Requested by" to "Sampled / Requested by".
+const historicalKey=(value:unknown)=>normalizeHeader(value).replace(/reciev(ed|e)/g,'received').replace(/^sampledrequestedby$/,'requestedby');
 function sameSourceHeader(expected:unknown,actual:unknown){
- const key=(value:unknown)=>{
-  // The historical logbooks use both "Received" and the misspelling
-  // "Recieved" (for example, "RECIEVED BY"). A few early tabs also use
-  // "Recieve". Treat these as the same header while keeping other changes
-  // subject to review.
-  return normalizeHeader(value).replace(/reciev(ed|e)/g,'received');
- };
- const expectedKey=key(expected),actualKey=key(actual);
+ const expectedKey=historicalKey(expected),actualKey=historicalKey(actual);
  const batchHeaders=new Set(['batchno','batchlotno']);
  return expectedKey===actualKey||(batchHeaders.has(expectedKey)&&batchHeaders.has(actualKey));
 }
@@ -82,7 +78,6 @@ const incomingTitles:Record<string,string[]>={SFG:['Semi-Finished Goods'],FG:['F
 const historicalFields:Record<string,string[]>={
  received:['Date Received'],name:['Sample Name'],sampleNameSuffix:['Sample Name Suffix'],batch:['Batch/Lot No.','Batch No.'],batchSize:['Batch/Lot Size','Batch Size','Lot Size'],fillVolume:['Fill Vol./Wt.','Fill Vol/WT','Fill Volume','Fill Weight'],manufactureDate:['DATE MDF','MFD DATE','DATE MANUFACTURED','MANUFACTURE DATE'],expiryDate:['EXP DATE','EXPIRY DATE','EXPIRATION DATE'],supplier:['Supplier'],requestedBy:['Requested By'],pageNumber:['Page Number','Page'],context:['Type'],ml:['ML Number'],receivedBy:['Received By'],analyzedBy:['Analyzed By','Analyst'],analysisDate:['Date Analyzed','Date Analyze','Analysis Date'],readBy:['Proceed By / Read By','Proceed By / Read By:'],releaseDate:['Date Released','Release Date'],status:['Status'],remarks:['Remarks']
 };
-const historicalKey=(value:unknown)=>normalizeHeader(value).replace(/reciev(ed|e)/g,'received');
 function historicalLayout(s:Sheet,c:Category,type?:SampleType):Mapping{
  if(c==='EM')throw new Fault(409,`${s.name}: no approved historical environmental layout is available`);
  const titleRow=s.rows[1]||[];

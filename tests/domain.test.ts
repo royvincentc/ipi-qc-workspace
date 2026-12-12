@@ -82,3 +82,4 @@ test('environmental tab keeps the older 18-column layout working and rejects unr
  assert.throws(()=>validateLayout(decemberSheet(december.map(h=>h==='PRODUCT'?'':h)),'EM'),/header/i);
  assert.throws(()=>validateLayout(decemberSheet([...december.slice(0,19),'PRODUCT']),'EM'),/header/i);
 });
+test('"Sampled / Requested by" is accepted as the Requested by header on current and past tabs',()=>{const s=sheet('December 2026','RM');const m=mappings.RM;s.rows[m.header-1][m.start+m.fields.requestedBy]='Sampled / Requested by';for(const today of ['2026-12-12','2027-01-05']){const layout=sourceLayout(s,'RM',undefined,new Date(today+'T00:00:00Z'),'Asia/Manila');assert.equal(layout.fields.requestedBy,m.fields.requestedBy);}});
