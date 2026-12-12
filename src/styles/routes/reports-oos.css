@@ -1,5 +1,5 @@
 /* Route styles: reports-oos (Phase E, Task 12) — report setup, result entry editor, OOS maker,
-   equipment selection, report dialogs and the Culture Shift mini-game.
+   equipment selection, report dialogs and the loading banner.
    Result entry is the analysts' core work: each point is one scannable row, status is always labelled,
    Failed is critical vermilion (never neon). */
 @layer routes {
@@ -342,34 +342,25 @@
   .oos-download-all { width: 100%; justify-content: center; margin-bottom: 16px; }
   .oos-maker .saved-reports-panel > small { color: var(--text-3); font-size: 12px; }
 
-  /* ---------- Culture Shift: neon and sun on obsidian ---------- */
-  .culture-game {
-    --culture-paper: var(--surface-1); --culture-medium: #1a1d14; --culture-line: rgba(246, 247, 242, .2);
-    --culture-ink: var(--text-1); --culture-muted: var(--text-2);
-    --culture-you: var(--brand-neon); --culture-rival: var(--info); --culture-food: #b9bc00;
-    margin: 20px 0 28px; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); font-family: var(--font-sans); color-scheme: dark;
-    background: radial-gradient(120% 80% at 100% 0%, rgba(255, 32, 112, .12), transparent 55%), var(--culture-paper);
+  /* ---------- Loading banner: generative art and a medtech fact while the report prepares ---------- */
+  .loading-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px; min-height: 260px; margin: 20px 0 28px; padding: 28px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; isolation: isolate; background: var(--brand-obsidian); }
+  .loading-banner-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; }
+  .loading-banner::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(12, 14, 9, .9) 0%, rgba(12, 14, 9, .45) 55%, rgba(12, 14, 9, 0) 100%); }
+  .loading-banner-copy { max-width: 62ch; }
+  .loading-banner-kicker { display: block; margin-bottom: 12px; font: 600 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sun); }
+  .reports-editor .loading-banner h2 { margin: 0 0 12px; font: 600 clamp(22px, 2.4vw, 30px)/1.15 var(--font-display); letter-spacing: -.03em; color: var(--text-1); text-wrap: balance; }
+  .loading-banner h2 span, .loading-banner-copy p { display: inline-block; animation: loading-banner-rise 520ms cubic-bezier(.22, .8, .25, 1) both; }
+  .loading-banner-copy p { display: block; margin: 0; font-size: 16px; line-height: 1.55; color: var(--text-2); }
+  .loading-banner-next { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: rgba(12, 14, 9, .6); color: var(--text-1); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .loading-banner-next:hover { border-color: var(--sun); color: var(--sun); }
+  .loading-banner-next:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+  @keyframes loading-banner-rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+  @media (prefers-reduced-motion: reduce) { .loading-banner h2 span, .loading-banner-copy p { animation: none; } }
+  @media (max-width: 640px) {
+    .loading-banner { grid-template-columns: 1fr; min-height: 0; padding: 22px 18px; }
+    .loading-banner::after { background: rgba(12, 14, 9, .72); }
+    .loading-banner-next { justify-self: start; }
   }
-  .culture-game.culture-theme-1 { --culture-medium: #22121a; --culture-line: rgba(255, 32, 112, .32); }
-  .culture-game.culture-theme-2 { --culture-medium: #1f200c; --culture-line: rgba(252, 255, 26, .3); }
-  .culture-game.culture-theme-3 { --culture-medium: #191b22; --culture-line: rgba(141, 184, 224, .32); }
-  .reports-editor .culture-game .culture-header h2 { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--culture-ink); }
-  .culture-header h2 span { color: var(--sun); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; }
-  .culture-game .culture-primary { border-radius: var(--radius-control); background: var(--accent); color: var(--brand-obsidian); }
-  .culture-game .culture-primary:hover:not(:disabled) { background: var(--accent-hover); filter: none; }
-  .culture-game .culture-specimen { color: var(--sun); }
-  .culture-game .culture-text-button { color: var(--text-1); }
-  .culture-game :is(button, .culture-board):focus-visible { outline-color: var(--sun); }
-  .culture-game .culture-report-status, .culture-game .culture-footer { border-top: 1px solid var(--line); }
-  .culture-game .culture-rim { fill: var(--bg-app); stroke: var(--culture-line); }
-  .culture-game .culture-food path { fill: var(--sun); stroke: var(--culture-food); }
-  .culture-game .culture-food circle { fill: var(--brand-obsidian); }
-  .culture-game .culture-rival > path:nth-child(2) { stroke: var(--brand-obsidian); }
-  .culture-game .culture-player > path:nth-of-type(2) { stroke: var(--bg-app); filter: drop-shadow(0 0 6px rgba(255, 32, 112, .7)); }
-  .culture-game .culture-gate-open { stroke: var(--sun); }
-  .culture-game .culture-key-gate { border-color: var(--sun); }
-  .culture-game .culture-stats dd, .culture-game .culture-vitals strong, .culture-game .culture-plate-label strong { font-family: var(--font-mono); }
-  .culture-game ::selection { background: var(--accent); color: var(--brand-obsidian); }
 
   /* ---------- Responsive ---------- */
   @media (max-width: 1050px) {

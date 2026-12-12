@@ -8,7 +8,7 @@ import {Link,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {FileText,ArrowRight,Save,Download,CheckCircle2,History,ExternalLink, Trash2} from './components/LabIcons';
 import {api} from './api';
 import {ReportProgress,ReportPreviewButton} from './report-feedback';
-import {CultureShift} from './culture-shift';
+import {LoadingBanner} from './loading-banner';
 import {equipmentSelectionSchema,orderNumberedSamplingPoints,type EquipmentQuantity,type EquipmentCatalog,type EquipmentSkip} from '../shared/environmental';
 import {EnvironmentalEquipment,activeSkip,pointLabels} from './environmental-equipment';
 import {LabGraphic} from './LabGraphic';
@@ -212,15 +212,14 @@ function Editor({initial}:{initial:Draft[]}){
    input?.focus({preventScroll:true});(input||row)?.scrollIntoView({block:'center'});break;
   }
  };
- useEffect(()=>{if(files.length&&!document.activeElement?.closest('.culture-game')){const heading=document.getElementById('document-preview-title');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'nearest'});}},[files]);
+ useEffect(()=>{if(files.length){const heading=document.getElementById('document-preview-title');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'nearest'});}},[files]);
  return <div className="reports-workbench reports-editor reports-streamlined">
   <Link className="back" to="/reports">← Reports and Results</Link>
   <PageTitle glyph="reports" title="Results and report" description="Enter measurements, complete shared details, and download from this page." action={<button className="button secondary" disabled={busy} onClick={async()=>{try{setHistoryDraft(draft.id);setHistory(await api(`/drafts/${draft.id}/history`));}catch(e:any){setError(e.message);}}}><History size={16}/>Revision history</button>}/>
   <div className="sample-confirm"><div><Badge>{categories[draft.sample.category]||draft.sample.category}</Badge><strong>{draft.sample.name}</strong><span className="mono">{draft.sample.ml}</span><span>Batch <b>{draft.sample.batch}</b></span></div><Link to={`/samples/${draft.sampleId}`}>Source record <ExternalLink size={15}/></Link></div>
   <nav className="result-workspace-nav" id="results-details" aria-label="Jump to report section">{drafts.map(d=><a key={d.id} href={`#method-${d.id}`}>{methodName(d)}<span>{d.results.filter(r=>r.state==='entered').length}/{d.results.length}</span></a>)}<a href="#report-details">Report details</a></nav>
   <div id="report-action-error" tabIndex={-1}><ErrorBox message={error||reportDetailsError}/></div>
-  {generationPhase?<ReportProgress phase={generationPhase} focus/>:null}
-  <CultureShift generating={!!generationPhase} ready={!!files.length&&complete} onViewReport={()=>document.getElementById('document-preview-title')?.scrollIntoView({block:'start'})}/>
+  {generationPhase?<><ReportProgress phase={generationPhase} focus/><LoadingBanner/></>:null}
   <div className="result-entry-toolbar"><span><strong>{entered} of {total}</strong> {drafts.some(d=>d.results.some(r=>isSwabNotApplicable(d,r)))?'entries complete':'measurements entered'}{isSession?' · shared report details':''}</span><button className="button secondary" disabled={busy||entered===total} onClick={nextMissing}>Next missing result <ArrowRight size={15}/></button></div>
   {drafts.map(d=><section className="panel padded report-results-panel" id={`method-${d.id}`} key={d.id} aria-label={`${methodName(d)} measurements`}>
    <div className="section-heading"><h2>{methodName(d)}</h2><Badge>{d.specification.context}</Badge></div>
