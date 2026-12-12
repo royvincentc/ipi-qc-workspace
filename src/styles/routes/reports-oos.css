@@ -233,6 +233,15 @@
   .reports-workbench .analyst-outcome-option input[value="Failed"]:checked + span { background: var(--critical); box-shadow: 0 0 18px -8px var(--critical); }
   .reports-workbench .analyst-outcome-option input:focus-visible + span { outline: 2px solid var(--text-1); outline-offset: 2px; }
   .reports-workbench .analyst-outcome-option svg { flex-shrink: 0; }
+  .reports-workbench .cc-choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding: 0; border: 0; }
+  .reports-workbench .cc-choice legend { float: left; padding: 0; font-weight: 650; }
+  .reports-workbench .cc-choice > div { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-1); }
+  .reports-workbench .cc-choice label { position: relative; margin: 0; cursor: pointer; }
+  .reports-workbench .cc-choice span { display: flex; align-items: center; justify-content: center; min-width: 88px; min-height: 40px; padding: 0 14px; border-radius: 9px; color: var(--text-2); font-size: 13px; font-weight: 650; }
+  .reports-workbench .cc-choice input:not(:checked) + span:hover { background: var(--surface-3); color: var(--text-1); }
+  .reports-workbench .cc-choice input:checked + span { background: var(--text-1); color: var(--bg-app); }
+  .reports-workbench .cc-choice input:focus-visible + span { outline: 2px solid var(--text-1); outline-offset: 2px; }
+  .reports-workbench .cc-choice:disabled { opacity: .55; }
   .reports-workbench .analyst-outcome[aria-disabled="true"] { opacity: .55; }
   .reports-workbench .analyst-outcome[aria-disabled="true"] label { cursor: default; }
   .reports-workbench .analyst-remarks-field output { display: flex; align-items: center; min-height: 42px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--text-2); font-family: var(--font-mono); }

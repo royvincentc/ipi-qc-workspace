@@ -104,6 +104,24 @@ export function isSurfaceSpcMy(d:Pick<Draft,'environmentalSnapshot'>){return d.e
 export function isEnvironmentalSample(sample:Pick<Sample,'category'|'ml'>){
  return sample.category==='EM'||/^ML-EM-\d{2}-\d{4}$/i.test(sample.ml?.trim());
 }
+// Categories whose report cc line needs the analyst to pick one value.
+export const ccChoices:Partial<Record<string,{key:string;label:string;options:{value:string;label:string}[]}>>={
+ SFG:{key:'ccPf',label:'cc: production floor',options:[{value:'PF1',label:'PF1'},{value:'PF2',label:'PF2'}]},
+ ST:{key:'ccLab',label:'cc: QC-FP lab',options:[{value:'1',label:'Lab 1'},{value:'2',label:'Lab 2'}]},
+};
+// Fixed report cc line per category. Empty keeps the template's own line (or the choice is still missing).
+export function reportCcLine(d:Pick<Draft,'sample'|'fields'>):string{
+ if(!d.sample)return '';
+ const category=isEnvironmentalSample(d.sample)?'EM':d.sample.category,choice=ccChoices[category];
+ const picked=choice?.options.find(o=>o.value===d.fields[choice.key])?.value;
+ if(category==='SFG')return picked?`cc. File, ${picked}, QAD`:'';
+ if(category==='ST')return picked?`cc. File, QC-FP (Lab ${picked})`:'';
+ return category==='FG'?'cc. File':category==='RM'||category==='EM'?'cc. File, QAD':'';
+}
+export function missingCcChoice(d:Pick<Draft,'sample'|'fields'>):string{
+ const choice=d.sample&&ccChoices[d.sample.category];
+ return choice&&!reportCcLine(d)?`Choose ${choice.options.map(o=>o.label).join(' or ')} for the cc line`:'';
+}
 export function canMarkSwabNotApplicable(d:Pick<Draft,'sample'|'environmentalSnapshot'>,r:Pick<Result,'test'|'location'|'channel'>){
  return ['ACCUPOINT','SPC','MY'].includes(r.test)&&Boolean(r.location)&&!r.channel&&(d.environmentalSnapshot?d.environmentalSnapshot.output.mode==='surface':Boolean(d.sample&&isEnvironmentalSample(d.sample)));
 }
@@ -166,5 +184,6 @@ export function reportIssues(d:Draft):string[]{
  if((reportTokens.includes('mic')||reportRequired.includes('mic'))&&!mic)issues.push('MIC could not be found in the IPI Results MIC tab.');
  if((reportTokens.includes('page')||reportRequired.includes('page'))&&!page)issues.push('Page number is required');
  for(const key of reportRequired){if(['analysisDate','logbook','logbookReference','mic','page'].includes(key))continue;const value=d.fields[key];if(!value?.trim())issues.push(`${key.replace(/([A-Z])/g,' $1')}: required report detail`);}
+ const cc=missingCcChoice(d);if(cc)issues.push(cc);
  return issues;
 }

@@ -402,7 +402,8 @@ def report_details(data,fields,persistent=False,editable_type=False):
         value=''.join(resolved_paragraph(p,fields) for p in cell.xpath('.//w:p',namespaces=NS)).strip()
         if persistent or (not value and not str(fields.get(key,'') or '').strip()):missing[key]={'key':key,'label':REPORT_LABELS[key]}
     cc=[]
-    for root in docs.values():
+    # A fixed category cc line replaces whatever the template has, so nothing is left to type.
+    for root in [] if fields.get('ccLine') else docs.values():
         for p in root.xpath('.//w:p',namespaces=NS):
             value=resolved_paragraph(p,fields).strip()
             match=re.search(r'cc\s*[.:]\s*(.*)$',value,re.I)
@@ -410,15 +411,15 @@ def report_details(data,fields,persistent=False,editable_type=False):
     if cc and (persistent or not str(fields.get('additionalCC','') or '').strip()):missing['additionalCC']={'key':'additionalCC','label':'Additional CC'}
     return {'optionalFields':list(missing.values()),'incompleteCC':cc}
 
-def fill_optional_report_details(docs,fields,finished_goods=False):
+def fill_optional_report_details(docs,fields):
     for key,cell in metadata_cells(docs):
         if not text(cell).strip() and str(fields.get(key,'') or '').strip():
             p=next(iter(cell.findall(W+'p')),None)
             if p is None:p=E.SubElement(cell,W+'p')
             set_text(p,str(fields[key]))
     additional=str(fields.get('additionalCC','') or '').strip().strip(',;').strip()
+    fixed_cc=str(fields.get('ccLine','') or '').strip()
     for part,root in docs.items():
-        fixed_cc=finished_goods and part.startswith('word/footer')
         if not (additional or fixed_cc):continue
         for p in root.xpath('.//w:p',namespaces=NS):
             if fixed_cc:
@@ -426,14 +427,15 @@ def fill_optional_report_details(docs,fields,finished_goods=False):
                 nodes=[node for node in p.xpath('.//w:t',namespaces=NS) if next(node.iterancestors(W+'p')) is p]
                 value=''.join(node.text or '' for node in nodes)
                 match=re.match(r'^\s*(?:Page\s+\d+\s+of\s+\d+\s*)?(cc\s*[.:])',value,re.I)
-                if not match:continue
+                # Outside the footer only the report's own "cc. File" line is replaced.
+                if not match or not (part.startswith('word/footer') or re.match(r'\s*File\b',value[match.end():],re.I)):continue
                 offset=match.start(1)
                 for i,node in enumerate(nodes):
                     run_text=node.text or ''
                     if offset>=len(run_text):
                         offset-=len(run_text)
                         continue
-                    node.text=run_text[:offset]+'cc. File'
+                    node.text=run_text[:offset]+fixed_cc
                     for remaining in nodes[i+1:]:remaining.text=''
                     break
                 continue
@@ -586,8 +588,7 @@ def render(template,payload,output):
             if options or payload.get('renderOptions',{}).get('environmental'):merge_result_groups(clones,selected,merge_columns)
         for p in root.xpath('.//w:p',namespaces=NS):replace_tokens(p,fields)
         if '{{' in text(root):raise ValueError('Unresolved template tokens remain')
-    category=fields.get('sample.categoryCode',fields.get('sample.category',''))
-    fill_optional_report_details(docs,fields,str(category).strip().casefold() in {'fg','finished goods'})
+    fill_optional_report_details(docs,fields)
     document=docs.get('word/document.xml')
     if document is not None:trim_empty_paragraphs_after_last_table(document)
     if named and set(payload.get('blocks',{}))-seen_blocks:raise ValueError('Payload includes an unknown row block')

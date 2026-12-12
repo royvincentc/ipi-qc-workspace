@@ -344,3 +344,17 @@ test('product report metadata preserves month precision and intentional empty ed
   assert.equal(fields['date.mfd'],'02/2026');assert.equal(fields['exp.date'],'02/2029');assert.equal(fields['fill.vol'],'');
  }
 });
+
+test('report cc line follows the sample category and asks for the missing choice',async()=>{
+ const {reportCcLine,missingCcChoice}=await import('../shared/model.js');
+ const d=(category:string,fields:Record<string,string>={},ml='ML-XX-26-0001')=>({sample:{category,ml},fields}) as any;
+ assert.equal(reportCcLine(d('FG')),'cc. File');
+ assert.equal(reportCcLine(d('RM')),'cc. File, QAD');
+ assert.equal(reportCcLine(d('EM')),'cc. File, QAD');
+ assert.equal(reportCcLine(d('SFG',{ccPf:'PF2'})),'cc. File, PF2, QAD');
+ assert.equal(reportCcLine(d('ST',{ccLab:'1'})),'cc. File, QC-FP (Lab 1)');
+ assert.equal(reportCcLine(d('MIS')),'');
+ assert.equal(missingCcChoice(d('SFG')),'Choose PF1 or PF2 for the cc line');
+ assert.equal(missingCcChoice(d('ST',{ccLab:'3'})),'Choose Lab 1 or Lab 2 for the cc line');
+ assert.equal(missingCcChoice(d('RM')),'');
+});

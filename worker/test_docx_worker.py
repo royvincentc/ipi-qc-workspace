@@ -155,7 +155,7 @@ class DocumentTests(unittest.TestCase):
         self.assertTrue(any('Page 1 of 1cc. File, QCL-1' in text(root) for root in docs.values()))
         self.assertTrue(any(root.xpath('.//w:instrText[text()=" PAGE "]',namespaces=NS) for root in docs.values()))
 
-    def test_finished_goods_footer_keeps_only_file_and_preserves_remarks_and_page_fields(self):
+    def test_category_cc_line_replaces_footer_and_preserves_remarks_and_page_fields(self):
         from docx import Document
         from lxml import etree as E
         d=Document(self.template);footer=d.sections[0].footer
@@ -168,17 +168,14 @@ class DocumentTests(unittest.TestCase):
         source=self.folder/'finished-goods.docx';d.save(source)
         fields=dict.fromkeys(validate_template(source.read_bytes())['tokens'],'')
         rows=[{'test':'SPC','criterion':'Nmt 100','value':'0','remarks':'Passed'}]
-        for label,category,cc in [
-            ('FG',None,'cc. File'),
-            ('Finished Goods',None,'cc. File'),
-            ('Custom label','FG','cc. File'),
-            ('Semi-Finished Goods',None,'cc. File, QCL-1 '),
-            ('Finished Goods','SFG','cc. File, QCL-1 '),
+        for line,cc in [
+            ('cc. File','cc. File'),
+            ('cc. File, PF2, QAD','cc. File, PF2, QAD'),
+            ('','cc. File, QCL-1 '),
         ]:
-            with self.subTest(label=label,category=category):
-                values={**fields,'sample.category':label,'requested.by':'QCL-1','additionalCC':'Other',
+            with self.subTest(line=line):
+                values={**fields,'requested.by':'QCL-1','additionalCC':'Other','ccLine':line,
                     'overallRemarks':'PASSED','overall.remarks':'PASSED'}
-                if category is not None:values['sample.categoryCode']=category
                 output=self.folder/'footer-output.docx'
                 render(source,{'fields':values,'rows':rows},output)
                 docs=roots(package(output.read_bytes()))

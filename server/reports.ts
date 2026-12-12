@@ -12,7 +12,7 @@ import {db,locked,setting,demo,audit} from './db.js';
 import {Fault,hash,latestCriteria,googleId} from './domain.js';
 import {defaultConnections,fallbackSpecifications} from './samples.js';
 import {readApplicability,readResultsRow,readMicAnalystDetails,rangeValues,ensureDriveFolder,uploadDriveFile,moveArchivedDriveReport} from './google.js';
-import {categories,canMarkSwabNotApplicable,isEnvironmentalSample,isSurfaceSpcMy,overallAnalystRemarks,initializeResultRemarks,updateResultRemark,reportIssues,resultKey,type Draft,type Sample,type Template,type Specification,type Result,type User,type ReportSetup} from '../shared/model.js';
+import {categories,canMarkSwabNotApplicable,isEnvironmentalSample,isSurfaceSpcMy,overallAnalystRemarks,initializeResultRemarks,updateResultRemark,reportIssues,reportCcLine,missingCcChoice,resultKey,type Draft,type Sample,type Template,type Specification,type Result,type User,type ReportSetup} from '../shared/model.js';
 import {reportRows} from './template.js';
 import {environmentalProfiles,scannedEnvironmentalEquipment,resolveEnvironmentalLayout} from './environmental.js';
 import {resolveEnvironmentalEquipment,environmentalKey,environmentalCriteria,environmentalSourceIssue,type EnvironmentalSelection,type EnvironmentalSnapshot} from '../shared/environmental.js';
@@ -635,6 +635,7 @@ export function reportTemplateFields(d:Draft,t:Template,now=new Date()){
   if(key==='logbookReference')value=logbook;if(key==='page')value=page;if(key==='mic')value=mic;
   for(const alias of aliases)fields[alias]=value;
  }
+ fields.ccLine=reportCcLine(d);
  const overall=overallAnalystRemarks(d);fields.overallRemarks=overall;fields['overall.remarks']=overall;
  if(['SFG','FG','ST','MIS'].includes(d.sample.category)){
   fields.purpose=reportPurpose(d.sample,manual);
@@ -648,7 +649,7 @@ export async function inspectReportDetails(id:string){
  if(!t||t.revision!==d.templateRevision)throw new Fault(409,'Report layout revision changed; create a new draft.');
  await mkdir(privatePath('report-inspections'),{recursive:true});
  const payload=privatePath('report-inspections/'+randomUUID()+'.json');
- try{const fields=reportTemplateFields(d,t);await writeFile(payload,JSON.stringify({fields,persistentDetails:!!d.environmentalSession||['SFG','FG','ST','MIS'].includes(d.sample.category),editableType:['SFG','FG','ST','MIS'].includes(d.sample.category)}));return await worker(['report-details','--input',privatePath(t.path),'--payload',payload]);}
+ try{const fields=reportTemplateFields(d,t);fields.ccLine||=missingCcChoice(d);/* no Additional CC prompt while the choice is pending */await writeFile(payload,JSON.stringify({fields,persistentDetails:!!d.environmentalSession||['SFG','FG','ST','MIS'].includes(d.sample.category),editableType:['SFG','FG','ST','MIS'].includes(d.sample.category)}));return await worker(['report-details','--input',privatePath(t.path),'--payload',payload]);}
  finally{await unlink(payload).catch(()=>{});}
 }
 async function environmentalSessionDrafts(id:string,share=true):Promise<Draft[]>{
@@ -740,9 +741,10 @@ export async function retryReportDriveSync(id:string,actor:string){if(demo)throw
 export async function generate(id:string,revision:number,actor:string){return locked('draft:'+id,()=>generateReport(id,revision,actor));}
 async function generateReport(id:string,revision:number,actor:string){
  const d=await getDraft(id);if(d.revision!==revision)throw new Fault(409,'Save and review the latest draft before generation');const t=d.templateSnapshot||(await db.query('SELECT data FROM templates WHERE id=$1',[d.templateId])).rows[0]?.data as Template;if(!t||t.revision!==d.templateRevision)throw new Fault(409,'Template revision changed; create a new draft with the current registered template');
+ const missingCc=missingCcChoice(d);if(missingCc)throw new Fault(422,missingCc+' above Report details');
  let sourceChanged=false;if(!demo){const source=d.sample.source;const live=await rangeValues(source.spreadsheetId,source.sheet,source.range);sourceChanged=hash(Array.from({length:source.raw.length},(_,i)=>live[i]??''))!==source.fingerprint;if(d.resultSource){const result=await optionalResultsRow(d.resultSource.url,d.sample.category,d.sample.ml);if(result&&result.fingerprint!==d.resultSource.fingerprint)throw new Fault(409,'The matching Results row changed; create a new draft to capture its current values');}}
  const analystInput=firstText(d.sample.fields.analyzedBy,d.sample.fields.analyst,d.resultSource?.analyst,d.fields.analyst,d.fields.micAnalyst);const connections=await setting('connections',defaultConnections);const analystDetails=analystInput?await resolveAnalystDetails(connections.specifications||defaultConnections.specifications,analystInput):{analyst:'',mic:''};const reportAnalyst=firstText(analystDetails.analyst,analystInput);const tokens=(t.manifest.tokens||[]) as string[],required=(t.manifest.requiredFields||[]) as string[];const needsMic=tokens.includes('mic')||required.includes('mic');const renderDraft={...d,fields:{...d.fields,analyst:reportAnalyst,mic:firstText(needsMic&&!demo?analystDetails.mic:'',d.fields.mic,d.sample.fields.mic)}};
- const sessionDetailsFingerprint=hash({renderRevision:isEnvironmentalSample(d.sample)||isSurfaceSpcMy(d)?8:7,...['SFG','FG','RM','ST','MIS'].includes(d.sample.category)&&!d.environmentalSnapshot?{nameFormat:3}:{},...d.environmentalSession?sharedSessionDetails([d]):{},...(overallAnalystRemarks(d)==='FOR EVALUATION'?{evaluationRemarks:'————'}:{})});
+ const sessionDetailsFingerprint=hash({renderRevision:isEnvironmentalSample(d.sample)||isSurfaceSpcMy(d)?8:7,...['SFG','FG','RM','ST','MIS'].includes(d.sample.category)&&!d.environmentalSnapshot?{nameFormat:3}:{},...d.environmentalSession?sharedSessionDetails([d]):{},...reportCcLine(d)?{ccLine:reportCcLine(d)}:{},...(overallAnalystRemarks(d)==='FOR EVALUATION'?{evaluationRemarks:'————'}:{})});
  const existing=(await db.query("SELECT data FROM files WHERE data->>'renderContractRevision'='report-layout-v6' AND data->>'sessionDetailsFingerprint'=$5 AND data->>'draftId'=$1 AND data->>'resultRevision'=$2 AND data->>'templateRevision'=$3 AND data->>'reportAnalyst'=$4 ORDER BY created_at DESC LIMIT 1",[id,String(revision),d.templateRevision,reportAnalyst,sessionDetailsFingerprint])).rows[0]?.data;if(existing){try{await reportArtifact(existing,'docx',privatePath(existing.path));let result=sourceChanged?{...existing,sourceChanged:true}:existing;if(!demo&&connections.reportFolder&&!result.driveId){try{result=await syncReportToDrive({...result,analystEmail:result.analystEmail||actor},actor);}catch(e:any){result={...result,driveSyncError:String(e.message||e)};await db.query('UPDATE files SET data=$1 WHERE id=$2',[JSON.stringify(result),result.id]);}}return result;}catch{await audit(actor,'report_artifact_unavailable',existing.id,{draftId:id});}}
  if(renderDraft.environmentalSnapshot&&!renderDraft.environmentalSnapshot.profile.areaType){
   const sources=[...new Set(renderDraft.environmentalSnapshot.output.instances.map(i=>i.source))];
