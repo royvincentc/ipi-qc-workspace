@@ -456,7 +456,8 @@
   ::view-transition-new(rail),
   ::view-transition-new(topbar),
   ::view-transition-new(dock) { animation: none; }
-  ::view-transition-group(page) { animation-duration: var(--dur-enter); animation-timing-function: var(--ease-out); }
+  /* No size morph: it scales the snapshots (a collapsing rail or a shorter page reads as a zoom). */
+  ::view-transition-group(*) { animation: none; }
   ::view-transition-old(page) { animation: shell-page-out var(--dur-fast) var(--ease-std) both; }
   ::view-transition-new(page) { animation: shell-page-in var(--dur-enter) var(--ease-out) both; }
   @keyframes shell-page-out { to { opacity: 0; filter: blur(4px); } }
