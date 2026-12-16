@@ -37,7 +37,8 @@ import {seedBouquetSpatula} from './bouquet-spatula-seed.js';
 import {seedAppleSamplingPatterns} from './apple-sampling-seed.js';
 import {aiRouter} from './ai.js';
 import fs from 'node:fs';
-const deploymentBuildId=process.env.RENDER_GIT_COMMIT||process.env.GIT_COMMIT||process.env.COMMIT_SHA||'';
+// The id of the frontend bundle being served (written by the Vite build); open browser tabs compare it with their own to reload after a deploy.
+const deploymentBuildId=(()=>{try{return fs.readFileSync(path.resolve('dist/build-id.txt'),'utf8').trim();}catch{return process.env.RENDER_GIT_COMMIT||process.env.GIT_COMMIT||process.env.COMMIT_SHA||'';}})();
 if (process.env.GOOGLE_APPLICATION_CREDENTIALS_BASE64 && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   const dest = path.resolve('private/credentials.json');
   fs.mkdirSync(path.dirname(dest), { recursive: true });

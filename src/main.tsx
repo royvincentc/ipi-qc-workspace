@@ -4,6 +4,7 @@ import {createBrowserRouter,RouterProvider} from 'react-router-dom';
 import App from './App';
 import './tailwind.css';
 import './styles/index.css';
+import {watchForNewVersion} from './auto-update';
 const router=createBrowserRouter([{path:'*',element:<App/>,errorElement:<div className="login"><h1>We couldn’t open this page</h1><p>Your saved records are safe. Reload the workspace to continue.</p><button className="button primary" onClick={()=>location.reload()}>Reload workspace</button></div>}]);
 const root=createRoot(document.getElementById('root')!);
 // DEV-only scene stage for recording and checking BlobField; the branch is dropped from production builds.
@@ -27,4 +28,5 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   }).catch(() => { /* IndexedDB editing remains available in the current tab. */ });
 }
 
-
+// Reload every open tab after a deployment so nobody keeps running an old bundle against the new server.
+if (import.meta.env.PROD) watchForNewVersion();
