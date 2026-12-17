@@ -35,6 +35,7 @@ import {seedBundledReportFormats} from './report-formats.js';
 import {seedHerbycinSamplingPatterns} from './herbycin-sampling-seed.js';
 import {seedBouquetSpatula} from './bouquet-spatula-seed.js';
 import {seedAppleSamplingPatterns} from './apple-sampling-seed.js';
+import {seedEfficascentOpenPlatePattern} from './efficascent-open-plate-seed.js';
 import {aiRouter} from './ai.js';
 import fs from 'node:fs';
 // The id of the frontend bundle being served (written by the Vite build); open browser tabs compare it with their own to reload after a deploy.
@@ -59,6 +60,7 @@ const savedConnections=await setting<any>('connections',defaultConnections);
 try{console.log('Herbycin sampling deployment verification',JSON.stringify(await seedHerbycinSamplingPatterns()));}catch(error){console.error('Herbycin sampling registration held:',(error as Error).message);}
 try{await seedBouquetSpatula();}catch(error){console.error('Bouquet Spatula registration held:',(error as Error).message);}
 try{console.log('Apple sampling deployment verification',JSON.stringify(await seedAppleSamplingPatterns()));}catch(error){console.error('Apple sampling registration held:',(error as Error).message);}
+try{console.log('Efficascent open plate deployment verification',JSON.stringify(await seedEfficascentOpenPlatePattern()));}catch(error){console.error('Efficascent open plate registration held:',(error as Error).message);}
 if(/\/spreadsheets\/d\/1JsvC5LIjxu1Hf5Yh7f1bi2XLqfxKTfSAM1taBQlMgr0(?:\/|$)/.test(String(savedConnections.specifications||''))){
  const updatedConnections={...savedConnections,specifications:defaultConnections.specifications,...(savedConnections.reportFolder===undefined?{reportFolder:defaultConnections.reportFolder}:{})};
  await setSetting('connections',updatedConnections);
