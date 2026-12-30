@@ -63,7 +63,35 @@ function environmentalLayout(s:Sheet,c:Category,type?:SampleType):Mapping{
  }
  return {start,end,ml:fields.ml,header:base.header,first:base.first,title:base.title,merge:`${column(start)}1:${column(end)}3`,extraMerges,fields:Object.fromEntries(Object.entries(fields).map(([key,i])=>[key,i-start])),headers:row.slice(start,end+1).map(String)};
 }
-export function validateLayout(s:Sheet,category:Category,type?:SampleType):Mapping{const env=isEnvironmental(category,type),m=env?environmentalLayout(s,category,type):(type?.layout||mappings[category]);const row=s.rows[m.header-1]||[];
+const batchHeaders=new Set(['batchno','batchlotno']);
+const headerRowKey=(value:unknown)=>{const key=historicalKey(value);return batchHeaders.has(key)?'batch':key;};
+const sectionNames=(c:Category,type?:SampleType)=>[...(incomingTitles[c]||[]),type?.name||'',type?.layout.title||'',...(type?.layout.acceptedTitles||[])].filter(Boolean).map(normalized);
+/** Tab names to read besides the monthly ones. */
+export const yearlyTabNames=(types:SampleType[])=>types.filter(type=>!isEnvironmental(type.id,type)).flatMap(type=>sectionNames(type.id,type));
+/** A month row such as "JANUARY 2027" splits a yearly tab. It is not a sample. */
+const monthRow=(row:unknown[]|undefined)=>row?.slice(1).every(value=>!String(value??'').trim())?monthOf(String(row[0]??'').trim()):null;
+/** The 2027 incoming logbook has one tab per sample type for the whole year instead of one tab per month. */
+export const isYearlyTab=(s:Pick<Sheet,'name'|'rows'>)=>!monthOf(s.name)&&historicalKey(s.rows[0]?.[0])==='datereceived'&&s.rows.some(monthRow);
+/** Monthly tabs hold every sample type. A yearly tab holds only the type it is named after. */
+export const holdsType=(s:Sheet,c:Category,type?:SampleType)=>!isYearlyTab(s)||!isEnvironmental(c,type)&&sectionNames(c,type).includes(normalized(s.name));
+const covers=(s:Sheet,year:number,month?:number)=>(isYearlyTab(s)?s.rows.map(monthRow):[monthOf(s.name)]).some(d=>d?.year===year&&(month===undefined||d.month===month));
+export function currentTabs(sheets:Sheet[],c:Category,type:SampleType|undefined,now:Date,zone:string){const {month,year}=currentMonth(now,zone);return sheets.filter(s=>holdsType(s,c,type)&&covers(s,year,month));}
+/** Yearly tabs have headers on row 1 from column A, and ML Number moved beside Date Received in the goods tabs.
+ * A tab must hold exactly the approved headers for its type, in any order. */
+function yearlyLayout(s:Sheet,c:Category,type?:SampleType):Mapping{
+ const base=configuredMapping(c,type),label=type?.name||categories[c],end=base.headers.length-1;
+ const row=s.rows[0]||[],headers=Array.from({length:end+1},(_,i)=>String(row[i]??'')),keys=headers.map(headerRowKey);
+ const moved=base.headers.map(header=>{const key=headerRowKey(header);return keys.indexOf(key)===keys.lastIndexOf(key)?keys.indexOf(key):-1;});
+ const missing=base.headers.filter((_,i)=>moved[i]<0);
+ if(missing.length||row.slice(end+1).some(value=>String(value??'').trim()))throw new Fault(409,`${s.name}: row 1 does not match the approved ${label} headers${missing.length?`: ${missing.join(', ')}`:''}`);
+ if(moved[base.fields.received]!==0||moved[base.fields.remarks]!==end)throw new Fault(409,`${s.name}: ${label} section boundary has changed`);
+ if(s.merges.length)throw new Fault(409,`${s.name}: merged cells ${s.merges[0]} require review`);
+ const months=s.rows.map(monthRow).flatMap(d=>d?[d.year*12+d.month]:[]);
+ if(months.some((value,i)=>i>0&&value<=months[i-1]))throw new Fault(409,`${s.name}: month rows are repeated or out of order`);
+ const fields=Object.fromEntries(Object.entries(base.fields).map(([key,i])=>[key,moved[i]]));
+ return {start:0,end,ml:fields.ml,header:1,first:2,title:base.title,merge:'',fields,headers};
+}
+export function validateLayout(s:Sheet,category:Category,type?:SampleType):Mapping{if(!isEnvironmental(category,type)&&isYearlyTab(s))return yearlyLayout(s,category,type);const env=isEnvironmental(category,type),m=env?environmentalLayout(s,category,type):(type?.layout||mappings[category]);const row=s.rows[m.header-1]||[];
  if(!env)for(let i=0;i<m.headers.length;i++)if(!sameSourceHeader(m.headers[i],row[m.start+i]))throw new Fault(409,`${s.name}: ${column(m.start+i)}${m.header} does not match the approved ${type?.name||categories[category]} header`);
  if(!s.merges.includes(m.merge))throw new Fault(409,`${s.name}: section boundary ${m.merge} has changed`);
  const acceptedTitles=[m.title,...(type?.layout.acceptedTitles||[])].map(normalized);
@@ -81,7 +109,7 @@ const historicalFields:Record<string,string[]>={
 function historicalLayout(s:Sheet,c:Category,type?:SampleType):Mapping{
  if(c==='EM')throw new Fault(409,`${s.name}: no approved historical environmental layout is available`);
  const titleRow=s.rows[1]||[];
- const aliases=[...new Set([...(incomingTitles[c]||[]),type?.name||'',type?.layout.title||'',...(type?.layout.acceptedTitles||[])].filter(Boolean).map(normalized))];
+ const aliases=sectionNames(c,type);
  const start=titleRow.findIndex(value=>aliases.includes(normalized(value)));
  if(start<0)throw new Fault(409,`${s.name}: ${type?.name||categories[c]} section title is missing`);
  const allTitles=new Set(Object.values(incomingTitles).flat().map(normalized));
@@ -121,27 +149,29 @@ function historicalLayout(s:Sheet,c:Category,type?:SampleType):Mapping{
  return {start,end,ml:start+found.fields.ml,header:found.header,first:found.header+1,title:String(titleRow[start]||type?.name||categories[c]),merge:'',fields:found.fields,headers:row.slice(start,end+1).map(value=>String(value??''))};
 }
 export function sourceLayout(s:Sheet,c:Category,type?:SampleType,now=new Date(),zone='Asia/Manila'):Mapping{
+ if(!isEnvironmental(c,type)&&isYearlyTab(s))return yearlyLayout(s,c,type);
  const date=monthOf(s.name),active=currentMonth(now,zone);
  if(date&&date.month===active.month&&date.year===active.year||c==='EM'){const m=validateLayout(s,c,type);return isEnvironmental(c,type)?m:configuredMapping(c,type);}
  return historicalLayout(s,c,type);
 }
-export function sectionRows(s:Sheet,c:Category,type?:SampleType,layout?:Mapping){const m=layout||configuredMapping(c,type);const result:{row:number;values:unknown[];occupied:boolean;reserved:boolean;ml:string}[]=[];
- for(let row=m.first;row<=s.rowCount;row++){const values=Array.from({length:m.end-m.start+1},(_,i)=>s.rows[row-1]?.[m.start+i]??'');
+export function sectionRows(s:Sheet,c:Category,type?:SampleType,layout?:Mapping){const m=layout||configuredMapping(c,type);const result:{row:number;values:unknown[];occupied:boolean;reserved:boolean;ml:string;month:ReturnType<typeof monthOf>}[]=[];const yearly=isYearlyTab(s);let month=yearly?null:monthOf(s.name);
+ for(let row=m.first;row<=s.rowCount;row++){const divider=yearly?monthRow(s.rows[row-1]):null;if(divider){month=divider;continue;}
+  const values=Array.from({length:m.end-m.start+1},(_,i)=>s.rows[row-1]?.[m.start+i]??'');
   if((type?.register==='environmental'||c==='EM')&&values.some(v=>normalized(v)==='reports generated'))break;
   // Some blank Water rows are prefilled with reusable fill-volume and N/A
   // defaults. A sample row is occupied when it has a core identity field;
   // ML-only placeholders remain reusable below.
   const occupied=String(values[m.fields.remarks]??'').trim()==='RESERVED'||['received','name','batch'].some(key=>{const offset=m.fields[key];return offset!==undefined&&String(values[offset]??'').trim()!=='';});
   if(values.some(v=>String(v).trim()==='.')){if(occupied)throw new Fault(409,`${s.name} row ${row}: unclassified content within sample area`);}
-  result.push({row,values,occupied,reserved:String(values[m.fields.remarks]).trim()==='RESERVED',ml:String(values[m.ml-m.start]??'').trim()});
+  result.push({row,values,occupied,reserved:String(values[m.fields.remarks]).trim()==='RESERVED',ml:String(values[m.ml-m.start]??'').trim(),month});
  }return result;
 }
-export function allocate(sheets:Sheet[],category:Category,now:Date,zone:string,pending:string[]=[],type?:SampleType){const current=currentMonth(now,zone);const matches=sheets.filter(s=>{const d=monthOf(s.name);return d?.month===current.month&&d.year===current.year;});if(matches.length!==1)throw new Fault(409,'Exactly one current-month tab is required. No other month will be used.');
+export function allocate(sheets:Sheet[],category:Category,now:Date,zone:string,pending:string[]=[],type?:SampleType){const current=currentMonth(now,zone);const matches=currentTabs(sheets,category,type,now,zone);if(matches.length!==1)throw new Fault(409,'Exactly one current-month tab is required. No other month will be used.');
  const sheet=matches[0],m=sourceLayout(sheet,category,type,now,zone);let high=0;const seen=new Set<string>();const rule=type?.numbering||{prefix:`ML-${category}`,separator:'-' as const,yearDigits:2 as const,padding:4};const rules=[rule,...(type?.legacyNumbering||[])];const escape=(v:string)=>v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const patterns=rules.map(r=>new RegExp(`^${escape(r.prefix+r.separator+String(current.year).slice(-r.yearDigits)+r.separator)}(\\d{${r.padding},})$`));const matchNumber=(ml:string)=>patterns.map(p=>ml.match(p)).find(Boolean);
  const consider=(ml:string)=>{const match=matchNumber(ml);if(!match)throw new Fault(409,`Invalid or missing ML number on an occupied record: ${ml||'(blank)'}`);if(seen.has(ml))throw new Fault(409,`Duplicate used/reserved ML number requires reconciliation: ${ml}`);seen.add(ml);high=Math.max(high,Number(match[1]));};
- for(const s of sheets.filter(s=>monthOf(s.name)?.year===current.year)){const layout=sourceLayout(s,category,type,now,zone);for(const row of sectionRows(s,category,type,layout))if(row.occupied)consider(row.ml);}
+ for(const s of sheets.filter(s=>holdsType(s,category,type)&&covers(s,current.year))){const layout=sourceLayout(s,category,type,now,zone);for(const row of sectionRows(s,category,type,layout))if(row.occupied){if(!row.month)throw new Fault(409,`${s.name} row ${row.row}: sample is above the first month row`);if(row.month.year===current.year)consider(row.ml);}}
  for(const ml of pending)if(matchNumber(ml)&&!seen.has(ml))consider(ml);
- const rows=sectionRows(sheet,category,type,m);const last=rows.filter(r=>r.occupied).at(-1)?.row??m.first-1;const target=last+1;
+ const rows=sectionRows(sheet,category,type,m).filter(r=>r.month?.month===current.month&&r.month.year===current.year);const last=rows.filter(r=>r.occupied).at(-1)?.row??(rows[0]?.row??m.first)-1;const target=last+1;
  if(target>sheet.rowCount||target>(rows.at(-1)?.row??0))throw new Fault(409,'No verified empty data row available before the section boundary');
  const destination=rows.find(r=>r.row===target)!;const ml=formatNumber(rule,current.year,high+1);
  if(destination.occupied)throw new Fault(409,'Destination became occupied');

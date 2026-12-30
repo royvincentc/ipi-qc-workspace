@@ -1,6 +1,6 @@
 import type {Sample} from '../shared/model.js';
 import type {SampleType} from '../shared/configuration.js';
-import {Fault,sourceLayout,sectionRows,type Sheet,type Mapping} from './domain.js';
+import {Fault,holdsType,sourceLayout,sectionRows,type Sheet,type Mapping} from './domain.js';
 
 export interface SavedSourceRecord {
  id:string;
@@ -25,6 +25,7 @@ export const sourceScopeKey=(record:SourceScope)=>JSON.stringify([record.sheetId
 export function collectSourceSections(sheets:Sheet[],types:SampleType[],zone:string,makeSample:(sheet:Sheet,type:SampleType,row:number,values:unknown[],layout:Mapping)=>Sample,now=new Date()){
  const records:Sample[]=[],scopes:SourceScope[]=[],errors:string[]=[];
  for(const sheet of sheets)for(const type of types){
+  if(!holdsType(sheet,type.id,type))continue;
   try{
    const layout=sourceLayout(sheet,type.id,type,now,zone);
    const section=sectionRows(sheet,type.id,type,layout).filter(row=>row.occupied&&!row.reserved&&row.ml.trim());
